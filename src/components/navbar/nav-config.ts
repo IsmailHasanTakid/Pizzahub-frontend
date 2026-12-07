@@ -3,9 +3,9 @@ import type { NavLink, Role } from "@/types/auth";
 
 // 
 export const DASHBOARD_PATH: Record<Role, string> = {
-    customer: "/dashboard/customer",
-    vendor: "/dashboard/vendor",
-    admin: "/dashboard/admin",
+    customer: "/customer/dashboard",
+    vendor: "/vendor/dashboard",
+    admin: "/admin/dashboard",
 };
 
 // 
