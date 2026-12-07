@@ -1,0 +1,108 @@
+
+import { betterAuth } from "better-auth";
+import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { jwt } from "better-auth/plugins";
+
+import { db, client } from "@/lib/mongodb";
+
+export const auth = betterAuth({
+    // Application URL
+    baseURL: process.env.NEXT_PUBLIC_APP_URL,
+
+    // Authentication Secret
+    secret: process.env.BETTER_AUTH_SECRET,
+
+    // MongoDB Database
+    database: mongodbAdapter(db, {
+        client,
+    }),
+
+    // Email and Password Authentication
+    emailAndPassword: {
+        enabled: true,
+    },
+
+    // User Additional Fields
+    user: {
+        additionalFields: {
+            role: {
+                type: "string",
+                required: false,
+                defaultValue: "customer",
+                input: true,
+            },
+
+            isBlocked: {
+                type: "boolean",
+                required: false,
+                defaultValue: false,
+                input: false,
+            },
+
+            businessName: {
+                type: "string",
+                required: false,
+            },
+
+            subscriptionPlan: {
+                type: "string",
+                required: false,
+                defaultValue: "free",
+                input: false,
+            },
+
+            subscriptionExpiresAt: {
+                type: "date",
+                required: false,
+                input: false,
+            },
+        },
+    },
+
+    // Secure Role Assignment
+    databaseHooks: {
+        user: {
+            create: {
+                before: async (user) => {
+                    const role =
+                        user.role === "vendor"
+                            ? "vendor"
+                            : "customer";
+
+                    return {
+                        data: {
+                            ...user,
+                            role,
+                            isBlocked: false,
+                            subscriptionPlan: "free",
+                        },
+                    };
+                },
+            },
+
+            update: {
+                before: async (data) => {
+                    // Prevent users from changing their own role
+                    const { role, ...safeData } = data;
+
+                    return {
+                        data: safeData,
+                    };
+                },
+            },
+        },
+    },
+
+    // JWT Plugin for Express Backend
+    plugins: [
+        jwt({
+            jwt: {
+                definePayload: ({ user }) => ({
+                    email: user.email,
+                    role: user.role,
+                    isBlocked: user.isBlocked,
+                }),
+            },
+        }),
+    ],
+});

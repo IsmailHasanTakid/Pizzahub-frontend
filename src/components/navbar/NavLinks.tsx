@@ -28,10 +28,8 @@ export function NavLinks({
         >
             {links.map((link) => {
 
-                // Hash links যেমন /#categories active হবে না
                 const isHashLink = link.href.includes("#");
 
-                // Active navigation link নির্ধারণ
                 const isActive = !isHashLink && (
                     link.href === "/"
                         ? pathname === "/"

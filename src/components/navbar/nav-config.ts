@@ -1,14 +1,14 @@
 
 import type { NavLink, Role } from "@/types/auth";
 
-// Role অনুযায়ী Dashboard path
+// 
 export const DASHBOARD_PATH: Record<Role, string> = {
     customer: "/dashboard/customer",
     vendor: "/dashboard/vendor",
     admin: "/dashboard/admin",
 };
 
-// Role অনুযায়ী Profile path
+// 
 export const PROFILE_PATH: Record<Role, string> = {
     customer: "/dashboard/customer/profile",
     vendor: "/dashboard/vendor/profile",
@@ -50,7 +50,7 @@ export const NAV_LINKS: NavLink[] = [
     },
 ];
 
-// Valid role যাচাই
+// Valid role 
 export function isValidRole(role: unknown): role is Role {
     return (
         role === "customer" ||
@@ -59,7 +59,7 @@ export function isValidRole(role: unknown): role is Role {
     );
 }
 
-// User-এর role অনুযায়ী visible links বের করা
+
 export function getVisibleLinks(role?: Role): NavLink[] {
     return NAV_LINKS.filter((link) => {
         if (!link.roles) return true;
