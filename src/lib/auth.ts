@@ -6,18 +6,14 @@ import { jwt } from "better-auth/plugins";
 import { db, client } from "@/lib/mongodb";
 
 export const auth = betterAuth({
-    // Application URL
     baseURL: process.env.NEXT_PUBLIC_APP_URL,
 
-    // Authentication Secret
     secret: process.env.BETTER_AUTH_SECRET,
 
     // MongoDB Database
     database: mongodbAdapter(db, {
         client,
     }),
-
-    // Email and Password Authentication
     emailAndPassword: {
         enabled: true,
     },
@@ -87,16 +83,23 @@ export const auth = betterAuth({
                 },
             },
 
+
             update: {
                 before: async (data) => {
-                    // Prevent users from changing their own role
-                    const { role, ...safeData } = data;
+                    const {
+                        role,
+                        isBlocked,
+                        subscriptionPlan,
+                        subscriptionExpiresAt,
+                        ...safeData
+                    } = data;
 
                     return {
                         data: safeData,
                     };
                 },
             },
+
         },
     },
 
