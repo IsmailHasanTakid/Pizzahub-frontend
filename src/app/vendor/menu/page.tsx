@@ -118,6 +118,7 @@ export default function VendorMenuPage() {
     };
 
     // Fetch vendor menu items
+
     const fetchMenuItems = async () => {
         try {
             setLoading(true);
@@ -135,29 +136,34 @@ export default function VendorMenuPage() {
 
             const result = await response.json();
 
+            console.log("Menu API Response:", result);
+
             if (!response.ok) {
-                throw new Error(result.message || "Failed to load menu items.");
+                throw new Error(result.message || "Failed to fetch menu items");
             }
 
             setMenu(result.data || []);
+
         } catch (error) {
+            console.error("Fetch Menu Error:", error);
             toast.error(
-                error instanceof Error
-                    ? error.message
-                    : "Failed to load menu items."
+                error instanceof Error ? error.message : "Something went wrong"
             );
         } finally {
             setLoading(false);
         }
     };
 
+
     useEffect(() => {
         fetchMenuItems();
     }, []);
 
+
+
     // Filter menu items
     const filteredMenu = menu.filter((item) => {
-        const itemName = (item.itemName || "").toLowerCase();
+        const itemName = (item.itemName || item.name || "").toLowerCase();
         const itemCategory = (item.category || "").toLowerCase();
 
         const matchesSearch = itemName.includes(search.toLowerCase());
@@ -166,9 +172,11 @@ export default function VendorMenuPage() {
             category === "All" ||
             itemCategory === category.toLowerCase();
 
+
         const matchesStatus =
-            statusFilter === "all" ||
+            statusFilter === "All" ||
             item.status === statusFilter;
+
 
         return matchesSearch && matchesCategory && matchesStatus;
     });
@@ -745,7 +753,7 @@ export default function VendorMenuPage() {
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="min-w-0">
                                                 <h3 className="truncate text-lg font-black">
-                                                    {item.itemName}
+                                                    {item.itemName || item.name || "Unnamed Item"}
                                                 </h3>
 
                                                 <div className="mt-2 flex items-center gap-1.5 text-xs text-stone-400">
