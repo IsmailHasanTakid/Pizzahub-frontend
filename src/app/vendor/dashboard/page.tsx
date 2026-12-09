@@ -11,16 +11,20 @@ import {
     Settings,
     LogOut,
     Plus,
-    TrendingUp,
     Clock,
     CheckCircle,
-    DollarSign,
     ArrowUpRight,
     Store,
+    Loader2,
+    Package,
 } from "lucide-react";
-import { useSession, signOut } from "@/lib/auth-client";
+
+import { useSession, signOut, authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const menuItems = [
     { label: "Overview", href: "/vendor/dashboard", icon: LayoutDashboard },
@@ -31,43 +35,134 @@ const menuItems = [
     { label: "Settings", href: "/vendor/settings", icon: Settings },
 ];
 
-const stats = [
-    {
-        label: "Total Menu Items",
-        value: "24",
-        change: "+4 this month",
-        icon: Pizza,
-    },
-    {
-        label: "Total Orders",
-        value: "186",
-        change: "+12.5% this month",
-        icon: ShoppingBag,
-    },
-    {
-        label: "Total Revenue",
-        value: "৳48,650",
-        change: "+8.2% this month",
-        icon: DollarSign,
-    },
-    {
-        label: "Pending Orders",
-        value: "08",
-        change: "Needs attention",
-        icon: Clock,
-    },
-];
+interface VendorStats {
+    totalMenuItems: number;
+    activeMenuItems: number;
+    pendingOrders: number;
+    acceptedOrders: number;
+    subscriptionPlan: string;
+}
 
-const recentOrders = [
-    { id: "#PH-1024", customer: "Rahim Ahmed", item: "Margherita Pizza", amount: "৳550", status: "Preparing" },
-    { id: "#PH-1023", customer: "Nusrat Jahan", item: "Chicken BBQ Pizza", amount: "৳750", status: "Delivered" },
-    { id: "#PH-1022", customer: "Sakib Hasan", item: "Pepperoni Pizza", amount: "৳850", status: "Pending" },
-    { id: "#PH-1021", customer: "Mim Akter", item: "Cheese Lover Pizza", amount: "৳650", status: "Delivered" },
-];
+interface VendorOrder {
+    _id: string;
+    items?: {
+        itemName?: string;
+        price?: number;
+        quantity?: number;
+    }[];
+    customer?: {
+        name?: string;
+        email?: string;
+    };
+    totalAmount?: number;
+    status: "pending" | "accepted" | "rejected" | "cancelled";
+    createdAt?: string;
+}
+
+const formatPrice = (amount: number) => {
+    return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+    }).format(amount || 0);
+};
+
+const getStatusStyle = (status: string) => {
+    switch (status) {
+        case "accepted":
+            return "bg-emerald-50 text-emerald-600";
+        case "rejected":
+            return "bg-red-50 text-red-600";
+        case "cancelled":
+            return "bg-stone-100 text-stone-600";
+        default:
+            return "bg-orange-50 text-orange-600";
+    }
+};
 
 export default function VendorDashboard() {
-    const { data: session } = useSession();
+    const { data: session, isPending } = useSession();
     const router = useRouter();
+
+    const [vendorStats, setVendorStats] = useState<VendorStats | null>(null);
+    const [recentOrders, setRecentOrders] = useState<VendorOrder[]>([]);
+    const [statsLoading, setStatsLoading] = useState(true);
+    const [ordersLoading, setOrdersLoading] = useState(true);
+
+    const vendorName = session?.user?.name || "Pizza Vendor";
+
+    useEffect(() => {
+        if (isPending) return;
+
+        if (!session?.user) {
+            setStatsLoading(false);
+            setOrdersLoading(false);
+            return;
+        }
+
+        const fetchDashboardData = async () => {
+            try {
+                const { data, error } = await authClient.token();
+
+                if (error || !data?.token) {
+                    throw new Error("Authentication failed.");
+                }
+
+                const headers = {
+                    Authorization: `Bearer ${data.token}`,
+                };
+
+                // Fetch Vendor Statistics
+                const statsResponse = await fetch(
+                    `${API_URL}/api/vendor/orders/stats`,
+                    { headers }
+                );
+
+                const statsResult = await statsResponse.json();
+
+                if (!statsResponse.ok || !statsResult.success) {
+                    throw new Error(
+                        statsResult.message || "Failed to load statistics."
+                    );
+                }
+
+                setVendorStats(statsResult.data);
+
+                // Fetch Vendor Orders
+                const ordersResponse = await fetch(
+                    `${API_URL}/api/vendor/orders?page=1&limit=5`,
+                    { headers }
+                );
+
+                const ordersResult = await ordersResponse.json();
+
+                if (!ordersResponse.ok || !ordersResult.success) {
+                    throw new Error(
+                        ordersResult.message || "Failed to load orders."
+                    );
+                }
+
+                const ordersData = Array.isArray(ordersResult.data)
+                    ? ordersResult.data
+                    : ordersResult.data?.orders || [];
+
+                setRecentOrders(ordersData.slice(0, 5));
+
+            } catch (error) {
+                console.error("Vendor Dashboard Error:", error);
+
+                toast.error(
+                    error instanceof Error
+                        ? error.message
+                        : "Failed to load dashboard."
+                );
+            } finally {
+                setStatsLoading(false);
+                setOrdersLoading(false);
+            }
+        };
+
+        fetchDashboardData();
+    }, [session?.user?.id, isPending]);
 
     const handleLogout = async () => {
         try {
@@ -79,7 +174,32 @@ export default function VendorDashboard() {
         }
     };
 
-    const vendorName = session?.user?.name || "Pizza Vendor";
+    const stats = [
+        {
+            label: "Total Menu Items",
+            value: vendorStats?.totalMenuItems ?? 0,
+            icon: Pizza,
+            description: "All your menu items",
+        },
+        {
+            label: "Active Menu Items",
+            value: vendorStats?.activeMenuItems ?? 0,
+            icon: CheckCircle,
+            description: "Approved and published",
+        },
+        {
+            label: "Pending Orders",
+            value: vendorStats?.pendingOrders ?? 0,
+            icon: Clock,
+            description: "Needs your attention",
+        },
+        {
+            label: "Accepted Orders",
+            value: vendorStats?.acceptedOrders ?? 0,
+            icon: ShoppingBag,
+            description: "Orders you accepted",
+        },
+    ];
 
     return (
         <div className="min-h-screen bg-[#faf9f6] text-stone-800">
@@ -90,6 +210,7 @@ export default function VendorDashboard() {
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500 text-white">
                         <Pizza size={23} />
                     </div>
+
                     <div>
                         <h1 className="text-xl font-black tracking-tight">
                             Pizza<span className="text-orange-500">Hub</span>
@@ -115,8 +236,8 @@ export default function VendorDashboard() {
                                     key={item.label}
                                     href={item.href}
                                     className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${active
-                                            ? "bg-orange-500 text-white shadow-lg shadow-orange-200"
-                                            : "text-stone-500 hover:bg-orange-50 hover:text-orange-600"
+                                        ? "bg-orange-500 text-white shadow-lg shadow-orange-200"
+                                        : "text-stone-500 hover:bg-orange-50 hover:text-orange-600"
                                         }`}
                                 >
                                     <Icon size={19} />
@@ -155,7 +276,9 @@ export default function VendorDashboard() {
                     <div className="flex items-center gap-3">
                         <div className="hidden text-right sm:block">
                             <p className="text-sm font-bold">{vendorName}</p>
-                            <p className="text-xs text-stone-400">Vendor Account</p>
+                            <p className="text-xs text-stone-400">
+                                Vendor Account
+                            </p>
                         </div>
 
                         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 font-bold text-orange-600">
@@ -172,9 +295,11 @@ export default function VendorDashboard() {
                             <p className="mb-2 text-sm font-medium text-orange-300">
                                 Welcome Back!
                             </p>
+
                             <h1 className="text-2xl font-black md:text-3xl">
                                 Hello, {vendorName} 👋
                             </h1>
+
                             <p className="mt-3 max-w-lg text-sm leading-6 text-stone-300">
                                 Manage your pizza business, track orders and grow your sales from one place.
                             </p>
@@ -189,7 +314,7 @@ export default function VendorDashboard() {
                         </Link>
                     </section>
 
-                    {/* Stats */}
+                    {/* Statistics */}
                     <section className="mb-9 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
                         {stats.map((stat) => {
                             const Icon = stat.icon;
@@ -203,28 +328,38 @@ export default function VendorDashboard() {
                                         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-orange-500">
                                             <Icon size={21} />
                                         </div>
+
                                         <ArrowUpRight size={18} className="text-stone-300" />
                                     </div>
 
                                     <p className="text-sm font-medium text-stone-400">
                                         {stat.label}
                                     </p>
+
                                     <h3 className="mt-2 text-2xl font-black tracking-tight">
-                                        {stat.value}
+                                        {statsLoading ? (
+                                            <Loader2 className="animate-spin" size={22} />
+                                        ) : (
+                                            stat.value
+                                        )}
                                     </h3>
-                                    <p className="mt-2 text-xs font-semibold text-emerald-600">
-                                        {stat.change}
+
+                                    <p className="mt-2 text-xs font-semibold text-stone-400">
+                                        {stat.description}
                                     </p>
                                 </div>
                             );
                         })}
                     </section>
 
-                    {/* Orders */}
+                    {/* Recent Orders */}
                     <section className="mb-8 overflow-hidden rounded-2xl border border-stone-200 bg-white">
                         <div className="flex items-center justify-between border-b border-stone-100 p-5 md:p-6">
                             <div>
-                                <h3 className="text-lg font-bold">Recent Orders</h3>
+                                <h3 className="text-lg font-bold">
+                                    Recent Orders
+                                </h3>
+
                                 <p className="mt-1 text-xs text-stone-400">
                                     Latest orders from your customers
                                 </p>
@@ -245,39 +380,69 @@ export default function VendorDashboard() {
                                     <tr>
                                         <th className="px-6 py-4">Order ID</th>
                                         <th className="px-6 py-4">Customer</th>
-                                        <th className="px-6 py-4">Pizza</th>
+                                        <th className="px-6 py-4">Items</th>
                                         <th className="px-6 py-4">Amount</th>
                                         <th className="px-6 py-4">Status</th>
                                     </tr>
                                 </thead>
 
                                 <tbody className="divide-y divide-stone-100">
-                                    {recentOrders.map((order) => (
-                                        <tr key={order.id} className="transition hover:bg-stone-50">
-                                            <td className="px-6 py-4 font-bold text-stone-700">
-                                                {order.id}
-                                            </td>
-                                            <td className="px-6 py-4 text-stone-600">
-                                                {order.customer}
-                                            </td>
-                                            <td className="px-6 py-4 font-medium text-stone-600">
-                                                {order.item}
-                                            </td>
-                                            <td className="px-6 py-4 font-bold">
-                                                {order.amount}
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <span className={`rounded-full px-3 py-1 text-xs font-bold ${order.status === "Delivered"
-                                                        ? "bg-emerald-50 text-emerald-600"
-                                                        : order.status === "Preparing"
-                                                            ? "bg-blue-50 text-blue-600"
-                                                            : "bg-orange-50 text-orange-600"
-                                                    }`}>
-                                                    {order.status}
-                                                </span>
+                                    {ordersLoading ? (
+                                        <tr>
+                                            <td colSpan={5} className="px-6 py-12 text-center text-stone-400">
+                                                <Loader2 className="mx-auto mb-2 animate-spin" />
+                                                Loading orders...
                                             </td>
                                         </tr>
-                                    ))}
+                                    ) : recentOrders.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={5} className="px-6 py-12 text-center text-stone-400">
+                                                <Package className="mx-auto mb-2" size={28} />
+                                                No orders found yet.
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        recentOrders.map((order) => {
+                                            const itemNames = order.items
+                                                ?.map((item) => item.name)
+                                                .filter(Boolean)
+                                                .join(", ");
+
+                                            return (
+                                                <tr
+                                                    key={order._id}
+                                                    className="transition hover:bg-stone-50"
+                                                >
+                                                    <td className="px-6 py-4 font-bold text-stone-700">
+                                                        #{order._id.slice(-6).toUpperCase()}
+                                                    </td>
+
+                                                    <td className="px-6 py-4 text-stone-600">
+                                                        {
+                                                            order.customer?.name &&
+                                                                order.customer.name !== "customer"
+                                                                ? order.customer.name
+                                                                : order.customer?.email?.split("@")[0] || "Customer"
+                                                        }
+                                                    </td>
+
+                                                    <td className="max-w-[200px] truncate px-6 py-4 font-medium text-stone-600">
+                                                        {itemNames || "Menu Item"}
+                                                    </td>
+
+                                                    <td className="px-6 py-4 font-bold">
+                                                        {formatPrice(order.totalAmount || 0)}
+                                                    </td>
+
+                                                    <td className="px-6 py-4">
+                                                        <span className={`rounded-full px-3 py-1 text-xs font-bold ${getStatusStyle(order.status)}`}>
+                                                            {order.status}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })
+                                    )}
                                 </tbody>
                             </table>
                         </div>
@@ -290,10 +455,18 @@ export default function VendorDashboard() {
                                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-500 text-white">
                                     <Store size={23} />
                                 </div>
+
                                 <div>
-                                    <h3 className="text-lg font-black">Free Plan</h3>
+                                    <h3 className="text-lg font-black capitalize">
+                                        {statsLoading
+                                            ? "Loading Plan..."
+                                            : `${vendorStats?.subscriptionPlan || "Free"} Plan`}
+                                    </h3>
+
                                     <p className="mt-1 max-w-lg text-sm leading-6 text-stone-500">
-                                        You are currently using the Free Plan. Upgrade to Premium to unlock unlimited menu items and more business features.
+                                        {vendorStats?.subscriptionPlan === "premium"
+                                            ? "You are enjoying unlimited menu items and Premium business features."
+                                            : "You are currently using the Free Plan. Upgrade to Premium to unlock unlimited menu items and more business features."}
                                     </p>
                                 </div>
                             </div>
@@ -302,7 +475,9 @@ export default function VendorDashboard() {
                                 href="/vendor/subscription"
                                 className="inline-flex shrink-0 items-center justify-center rounded-xl bg-stone-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-orange-600"
                             >
-                                Explore Premium
+                                {vendorStats?.subscriptionPlan === "premium"
+                                    ? "Manage Subscription"
+                                    : "Explore Premium"}
                             </Link>
                         </div>
                     </section>
