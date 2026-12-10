@@ -1,0 +1,317 @@
+"use client";
+
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { Clock, ImagePlus, Loader2, Sparkles, X } from "lucide-react";
+import { toast } from "react-toastify";
+
+import { ApiError, apiFetch, getErrorMessage } from "@/lib/api";
+import { MENU_CATEGORIES } from "@/lib/constants";
+import { btnOutline, btnPrimary, inputClass } from "@/lib/ui";
+import type { MenuItem } from "@/lib/types";
+
+const MAX_IMAGES = 4;
+const MAX_SIZE = 5 * 1024 * 1024;
+const VALID_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+interface MenuItemFormProps {
+    initial?: MenuItem;
+    onSuccess: () => void;
+    onCancel?: () => void;
+}
+
+export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemFormProps) {
+    const isEdit = Boolean(initial);
+
+    const [form, setForm] = useState({
+        itemName: initial?.itemName ?? "",
+        category: initial?.category ?? MENU_CATEGORIES[0],
+        description: initial?.description ?? "",
+        price: initial ? String(initial.price) : "",
+        location: initial?.location ?? "",
+    });
+    const [files, setFiles] = useState<File[]>([]);
+    const [saving, setSaving] = useState(false);
+    const [limitMessage, setLimitMessage] = useState<string | null>(null);
+
+    const previews = useMemo(() => files.map((file) => URL.createObjectURL(file)), [files]);
+
+    useEffect(() => {
+        return () => previews.forEach((url) => URL.revokeObjectURL(url));
+    }, [previews]);
+
+    // পুরোনো category থাকলেও edit ফর্মে দেখাবে
+    const categoryOptions =
+        initial && !MENU_CATEGORIES.includes(initial.category)
+            ? [initial.category, ...MENU_CATEGORIES]
+            : MENU_CATEGORIES;
+
+    const updateField = (key: keyof typeof form, value: string) =>
+        setForm((previous) => ({ ...previous, [key]: value }));
+
+    const handleFiles = (list: FileList | null) => {
+        if (!list || list.length === 0) return;
+
+        const picked = Array.from(list);
+
+        if (picked.length > MAX_IMAGES) {
+            toast.error(`You can upload a maximum of ${MAX_IMAGES} images.`);
+            return;
+        }
+
+        for (const file of picked) {
+            if (!VALID_TYPES.includes(file.type)) {
+                toast.error("Only JPG, PNG and WEBP images are allowed.");
+                return;
+            }
+
+            if (file.size > MAX_SIZE) {
+                toast.error("Each image must be smaller than 5MB.");
+                return;
+            }
+        }
+
+        setFiles(picked);
+    };
+
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setLimitMessage(null);
+
+        const price = Number(form.price);
+
+        if (
+            form.itemName.trim().length < 2 ||
+            !form.description.trim() ||
+            !form.location.trim()
+        ) {
+            toast.error("Please complete all required fields.");
+            return;
+        }
+
+        if (!Number.isFinite(price) || price <= 0 || price > 10000) {
+            toast.error("Price must be between $0.01 and $10,000.");
+            return;
+        }
+
+        if (!isEdit && files.length === 0) {
+            toast.error("Please upload at least one image.");
+            return;
+        }
+
+        try {
+            setSaving(true);
+
+            const data = new FormData();
+            data.append("itemName", form.itemName.trim());
+            data.append("category", form.category);
+            data.append("description", form.description.trim());
+            data.append("price", String(price));
+            data.append("location", form.location.trim());
+            files.forEach((file) => data.append("images", file));
+
+            await apiFetch(isEdit ? `/api/menu/${initial!._id}` : "/api/menu", {
+                method: isEdit ? "PATCH" : "POST",
+                body: data,
+            });
+
+            toast.success(
+                isEdit ? "Menu item updated successfully!" : "Menu item submitted for admin approval!"
+            );
+            onSuccess();
+        } catch (error) {
+            if (error instanceof ApiError && error.status === 403 && /free plan/i.test(error.message)) {
+                setLimitMessage(error.message);
+            } else {
+                toast.error(getErrorMessage(error, "Unable to save menu item."));
+            }
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    return (
+        <form onSubmit={handleSubmit} className="space-y-5">
+            {limitMessage && (
+                <div className="rounded-xl border border-orange-200 bg-orange-50 p-4">
+                    <div className="flex items-start gap-3">
+                        <Sparkles size={20} className="mt-0.5 shrink-0 text-orange-600" />
+                        <div>
+                            <p className="text-sm font-bold text-orange-800">Free plan limit reached</p>
+                            <p className="mt-1 text-xs leading-5 text-orange-700">{limitMessage}</p>
+                            <Link href="/vendor/subscription" className={`${btnPrimary} mt-3 !px-4 !py-2 text-xs`}>
+                                Upgrade to Premium
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            <div>
+                <label className="mb-2 block text-sm font-bold">Item Name *</label>
+                <input
+                    required
+                    maxLength={100}
+                    value={form.itemName}
+                    onChange={(e) => updateField("itemName", e.target.value)}
+                    placeholder="e.g. Chicken BBQ Pizza"
+                    className={inputClass}
+                />
+            </div>
+
+            <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label className="mb-2 block text-sm font-bold">Category *</label>
+                    <select
+                        value={form.category}
+                        onChange={(e) => updateField("category", e.target.value)}
+                        className={inputClass}
+                    >
+                        {categoryOptions.map((category) => (
+                            <option key={category} value={category}>
+                                {category}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div>
+                    <label className="mb-2 block text-sm font-bold">Price (USD) *</label>
+                    <input
+                        required
+                        type="number"
+                        min="0.01"
+                        max="10000"
+                        step="0.01"
+                        value={form.price}
+                        onChange={(e) => updateField("price", e.target.value)}
+                        placeholder="12.99"
+                        className={inputClass}
+                    />
+                </div>
+            </div>
+
+            <div>
+                <label className="mb-2 block text-sm font-bold">Location (area / city) *</label>
+                <input
+                    required
+                    maxLength={100}
+                    value={form.location}
+                    onChange={(e) => updateField("location", e.target.value)}
+                    placeholder="e.g. Gulshan, Dhaka"
+                    className={inputClass}
+                />
+            </div>
+
+            <div>
+                <label className="mb-2 block text-sm font-bold">Description *</label>
+                <textarea
+                    required
+                    rows={4}
+                    maxLength={1000}
+                    value={form.description}
+                    onChange={(e) => updateField("description", e.target.value)}
+                    placeholder="Describe the ingredients, size and taste..."
+                    className={`${inputClass} resize-none`}
+                />
+            </div>
+
+            {/* Images */}
+            <div>
+                <label className="mb-2 block text-sm font-bold">
+                    Images {!isEdit && "*"}
+                </label>
+
+                <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50 px-5 py-7 text-center transition hover:border-orange-400 hover:bg-orange-50/50">
+                    <div className="rounded-xl bg-orange-100 p-3 text-orange-600">
+                        <ImagePlus size={24} />
+                    </div>
+                    <p className="mt-3 text-sm font-bold text-stone-700">Click to upload images</p>
+                    <p className="mt-1 text-xs text-stone-400">
+                        JPG, PNG or WEBP · up to {MAX_IMAGES} images · 5MB each
+                    </p>
+                    <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        className="hidden"
+                        onChange={(e) => {
+                            handleFiles(e.target.files);
+                            e.target.value = "";
+                        }}
+                    />
+                </label>
+
+                {previews.length > 0 && (
+                    <div className="mt-3 grid grid-cols-4 gap-3">
+                        {previews.map((url, index) => (
+                            <div key={url} className="relative aspect-square overflow-hidden rounded-xl bg-stone-100">
+                                <img src={url} alt={`Preview ${index + 1}`} className="h-full w-full object-cover" />
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setFiles((previous) => previous.filter((_, i) => i !== index))
+                                    }
+                                    className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
+                                    aria-label="Remove image"
+                                >
+                                    <X size={14} />
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                {isEdit && files.length === 0 && initial?.images?.length ? (
+                    <div className="mt-3">
+                        <p className="mb-2 text-xs text-stone-400">
+                            Current images (upload new ones only if you want to replace all of them):
+                        </p>
+                        <div className="grid grid-cols-4 gap-3">
+                            {initial.images.map((url) => (
+                                <img
+                                    key={url}
+                                    src={url}
+                                    alt="Current"
+                                    className="aspect-square rounded-xl object-cover"
+                                />
+                            ))}
+                        </div>
+                    </div>
+                ) : null}
+            </div>
+
+            {!isEdit && (
+                <div className="flex items-start gap-3 rounded-xl border border-amber-100 bg-amber-50 p-4">
+                    <Clock size={19} className="mt-0.5 shrink-0 text-amber-600" />
+                    <div>
+                        <p className="text-sm font-bold text-amber-800">Admin approval required</p>
+                        <p className="mt-1 text-xs leading-5 text-amber-700">
+                            Your item stays pending until an admin approves it. Only approved items appear on the menu.
+                        </p>
+                    </div>
+                </div>
+            )}
+
+            <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+                {onCancel && (
+                    <button type="button" onClick={onCancel} disabled={saving} className={btnOutline}>
+                        Cancel
+                    </button>
+                )}
+
+                <button type="submit" disabled={saving} className={btnPrimary}>
+                    {saving ? (
+                        <>
+                            <Loader2 size={18} className="animate-spin" /> Saving...
+                        </>
+                    ) : isEdit ? (
+                        "Update Item"
+                    ) : (
+                        "Submit for Approval"
+                    )}
+                </button>
+            </div>
+        </form>
+    );
+}

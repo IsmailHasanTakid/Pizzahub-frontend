@@ -1,23 +1,22 @@
-
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
+import { ObjectId } from "mongodb";
 
 import { db, client } from "@/lib/mongodb";
 
 export const auth = betterAuth({
     baseURL: process.env.NEXT_PUBLIC_APP_URL,
-
     secret: process.env.BETTER_AUTH_SECRET,
 
-    // MongoDB Database
-    database: mongodbAdapter(db, {
-        client,
-    }),
+    database: mongodbAdapter(db, { client }),
+
     emailAndPassword: {
         enabled: true,
+        minPasswordLength: 6,
     },
-    // For Google Login
+
     socialProviders: {
         google: {
             clientId: process.env.GOOGLE_CLIENT_ID!,
@@ -25,7 +24,6 @@ export const auth = betterAuth({
         },
     },
 
-    // User Additional Fields
     user: {
         additionalFields: {
             role: {
@@ -34,26 +32,22 @@ export const auth = betterAuth({
                 defaultValue: "customer",
                 input: true,
             },
-
             isBlocked: {
                 type: "boolean",
                 required: false,
                 defaultValue: false,
                 input: false,
             },
-
             businessName: {
                 type: "string",
                 required: false,
             },
-
             subscriptionPlan: {
                 type: "string",
                 required: false,
                 defaultValue: "free",
                 input: false,
             },
-
             subscriptionExpiresAt: {
                 type: "date",
                 required: false,
@@ -62,15 +56,32 @@ export const auth = betterAuth({
         },
     },
 
-    // Secure Role Assignment
+    // Server-side password rule 
+    hooks: {
+        before: createAuthMiddleware(async (ctx) => {
+            if (ctx.path !== "/sign-up/email") return;
+
+            const password = ctx.body?.password;
+
+            if (
+                typeof password !== "string" ||
+                password.length < 6 ||
+                !/[A-Z]/.test(password) ||
+                !/[a-z]/.test(password)
+            ) {
+                throw new APIError("BAD_REQUEST", {
+                    message:
+                        "Password must be at least 6 characters and include one uppercase and one lowercase letter.",
+                });
+            }
+        }),
+    },
+
     databaseHooks: {
         user: {
             create: {
                 before: async (user) => {
-                    const role =
-                        user.role === "vendor"
-                            ? "vendor"
-                            : "customer";
+                    const role = user.role === "vendor" ? "vendor" : "customer";
 
                     return {
                         data: {
@@ -78,11 +89,12 @@ export const auth = betterAuth({
                             role,
                             isBlocked: false,
                             subscriptionPlan: "free",
+                            businessName:
+                                role === "vendor" ? user.businessName : undefined,
                         },
                     };
                 },
             },
-
 
             update: {
                 before: async (data) => {
@@ -91,19 +103,42 @@ export const auth = betterAuth({
                         isBlocked,
                         subscriptionPlan,
                         subscriptionExpiresAt,
+                        businessName,
                         ...safeData
                     } = data;
 
-                    return {
-                        data: safeData,
-                    };
+                    return { data: safeData };
                 },
             },
+        },
 
+
+        session: {
+            create: {
+                before: async (session) => {
+                    const userId = String(session.userId);
+
+                    if (ObjectId.isValid(userId)) {
+                        const dbUser = await db
+                            .collection("user")
+                            .findOne(
+                                { _id: new ObjectId(userId) },
+                                { projection: { isBlocked: 1 } }
+                            );
+
+                        if (dbUser?.isBlocked === true) {
+                            throw new APIError("FORBIDDEN", {
+                                message: "Your account has been blocked.",
+                            });
+                        }
+                    }
+
+                    return { data: session };
+                },
+            },
         },
     },
 
-    // JWT Plugin for Express Backend
     plugins: [
         jwt({
             jwt: {
