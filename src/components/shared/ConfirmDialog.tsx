@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -39,25 +40,35 @@ export default function ConfirmDialog({
                 if (!value && !loading) onCancel();
             }}
         >
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>{title}</AlertDialogTitle>
-                    <AlertDialogDescription>{description}</AlertDialogDescription>
+            <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md rounded-2xl p-5 sm:p-6">
+                <AlertDialogHeader className="space-y-2 text-left">
+                    <AlertDialogTitle className="text-lg font-bold leading-snug sm:text-xl">
+                        {title}
+                    </AlertDialogTitle>
+
+                    <AlertDialogDescription className="text-sm leading-6">
+                        {description}
+                    </AlertDialogDescription>
                 </AlertDialogHeader>
 
-                <AlertDialogFooter>
-                    <AlertDialogCancel disabled={loading}>Cancel</AlertDialogCancel>
+                <AlertDialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    <AlertDialogCancel
+                        disabled={loading}
+                        className="mt-0 w-full sm:w-auto"
+                    >
+                        Cancel
+                    </AlertDialogCancel>
+
                     <AlertDialogAction
                         disabled={loading}
                         onClick={(event) => {
                             event.preventDefault();
                             onConfirm();
                         }}
-                        className={
-                            destructive
+                        className={`w-full sm:w-auto ${destructive
                                 ? "bg-red-600 text-white hover:bg-red-700"
                                 : "bg-emerald-600 text-white hover:bg-emerald-700"
-                        }
+                            }`}
                     >
                         {loading ? "Please wait..." : confirmLabel}
                     </AlertDialogAction>

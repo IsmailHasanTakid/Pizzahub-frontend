@@ -1,3 +1,4 @@
+
 const STYLES: Record<string, string> = {
     approved: "bg-emerald-50 text-emerald-700 ring-emerald-200",
     accepted: "bg-emerald-50 text-emerald-700 ring-emerald-200",
@@ -12,7 +13,7 @@ const STYLES: Record<string, string> = {
 export default function StatusBadge({ status }: { status: string }) {
     return (
         <span
-            className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold capitalize ring-1 ring-inset ${STYLES[status] ?? STYLES.inactive
+            className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold capitalize ring-1 ring-inset ${STYLES[status] ?? STYLES.inactive
                 }`}
         >
             {status}

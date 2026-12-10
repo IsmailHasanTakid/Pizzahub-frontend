@@ -1,4 +1,6 @@
+
 export type MenuStatus = "pending" | "approved" | "rejected" | "inactive";
+
 export type OrderStatus = "pending" | "accepted" | "rejected" | "cancelled";
 
 export interface MenuItem {
@@ -24,7 +26,11 @@ export interface OrderItem {
 export interface VendorOrder {
     _id: string;
     items: OrderItem[];
-    customer?: { name?: string; email?: string; image?: string } | null;
+    customer?: {
+        name?: string;
+        email?: string;
+        image?: string;
+    } | null;
     totalAmount?: number;
     subtotal?: number;
     deliveryDate?: string;
@@ -51,4 +57,26 @@ export interface Pagination {
     totalPages: number;
     totalItems?: number;
     totalOrders?: number;
+}
+
+export interface CartItem {
+    menuItemId: string;
+    itemName: string;
+    price: number;
+    quantity: number;
+    image: string;
+    vendorId: string;
+    vendorName: string;
+}
+
+export interface Address {
+    _id: string;
+    fullName: string;
+    phone: string;
+    label: string;
+    address: string;
+    area: string;
+    city: string;
+    postalCode: string;
+    isDefault: boolean;
 }

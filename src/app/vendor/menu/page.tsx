@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -17,13 +18,20 @@ import {
     Search,
     Trash2,
     XCircle,
+    SlidersHorizontal,
+    ArrowUpRight,
+    Sparkles,
+    Utensils,
+    Image as ImageIcon,
+    Filter,
+    RotateCcw,
 } from "lucide-react";
 import { toast } from "react-toastify";
 
 import { apiFetch, getErrorMessage } from "@/lib/api";
 import { MENU_CATEGORIES } from "@/lib/constants";
 import { formatDate, formatPrice } from "@/lib/format";
-import { btnOutline, btnPrimary, inputClass } from "@/lib/ui";
+import { inputClass } from "@/lib/ui";
 import type { MenuItem, MenuStatus, Pagination as PaginationType } from "@/lib/types";
 import MenuItemForm from "@/components/vendor/MenuItemForm";
 import StatCard from "@/components/vendor/StatCard";
@@ -96,7 +104,9 @@ export default function VendorMenuPage() {
                 if (category !== "All") params.set("category", category);
                 if (status !== "All") params.set("status", status);
 
-                const result = await apiFetch<MenuResponse>(`/api/menu?${params.toString()}`);
+                const result = await apiFetch<MenuResponse>(
+                    `/api/menu?${params.toString()}`
+                );
 
                 if (!active) return;
 
@@ -104,7 +114,11 @@ export default function VendorMenuPage() {
                 setPagination(result.pagination);
                 setStatusCounts(result.statusCounts ?? {});
             } catch (error) {
-                if (active) toast.error(getErrorMessage(error, "Failed to load menu items."));
+                if (active) {
+                    toast.error(
+                        getErrorMessage(error, "Failed to load menu items.")
+                    );
+                }
             } finally {
                 if (active) setLoading(false);
             }
@@ -115,8 +129,13 @@ export default function VendorMenuPage() {
         };
     }, [page, debouncedSearch, category, status, sort, reloadKey]);
 
-    const totalAll = Object.values(statusCounts ?? {}).reduce((sum, n) => sum + (n ?? 0), 0);
-    const hasFilters = Boolean(search) || category !== "All" || status !== "All";
+    const totalAll = Object.values(statusCounts ?? {}).reduce(
+        (sum, n) => sum + (n ?? 0),
+        0
+    );
+
+    const hasFilters =
+        Boolean(search) || category !== "All" || status !== "All";
 
     const clearFilters = () => {
         setSearch("");
@@ -128,7 +147,8 @@ export default function VendorMenuPage() {
     const toggleAvailability = async (item: MenuItem) => {
         if (item.status !== "approved" && item.status !== "inactive") return;
 
-        const nextStatus: MenuStatus = item.status === "approved" ? "inactive" : "approved";
+        const nextStatus: MenuStatus =
+            item.status === "approved" ? "inactive" : "approved";
 
         try {
             setTogglingId(item._id);
@@ -140,13 +160,21 @@ export default function VendorMenuPage() {
 
             setItems((previous) =>
                 previous.map((entry) =>
-                    entry._id === item._id ? { ...entry, status: nextStatus } : entry
+                    entry._id === item._id
+                        ? { ...entry, status: nextStatus }
+                        : entry
                 )
             );
 
-            toast.success(nextStatus === "approved" ? "Item is now available." : "Item is now unavailable.");
+            toast.success(
+                nextStatus === "approved"
+                    ? "Item is now available."
+                    : "Item is now unavailable."
+            );
         } catch (error) {
-            toast.error(getErrorMessage(error, "Availability update failed."));
+            toast.error(
+                getErrorMessage(error, "Availability update failed.")
+            );
         } finally {
             setTogglingId(null);
         }
@@ -158,321 +186,703 @@ export default function VendorMenuPage() {
         try {
             setDeleting(true);
 
-            await apiFetch(`/api/menu/${deleteTarget._id}`, { method: "DELETE" });
+            await apiFetch(`/api/menu/${deleteTarget._id}`, {
+                method: "DELETE",
+            });
 
             toast.success("Menu item deleted successfully!");
             setDeleteTarget(null);
 
-            if (items.length === 1 && page > 1) setPage((current) => current - 1);
-            else refresh();
+            if (items.length === 1 && page > 1) {
+                setPage((current) => current - 1);
+            } else {
+                refresh();
+            }
         } catch (error) {
-            toast.error(getErrorMessage(error, "Failed to delete menu item."));
+            toast.error(
+                getErrorMessage(error, "Failed to delete menu item.")
+            );
         } finally {
             setDeleting(false);
         }
     };
 
     return (
-        <div>
-            {/* Heading */}
-            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div>
-                    <span className="rounded-full bg-orange-100 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-orange-600">
-                        Menu Management
-                    </span>
-                    <h1 className="mt-3 text-3xl font-black tracking-tight">My Menu Items</h1>
-                    <p className="mt-2 text-sm text-stone-500">
-                        Manage your items, prices and availability.
-                    </p>
+        <div className="w-full min-w-0 space-y-6 pb-6 sm:space-y-8 sm:pb-10">
+
+            {/* ================= HERO HEADER ================= */}
+            <section className="relative isolate overflow-hidden rounded-2xl bg-[#19130f] shadow-xl shadow-orange-950/10 sm:rounded-3xl lg:rounded-[2rem]">
+
+                <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_rgba(249,115,22,0.24),_transparent_55%)]" />
+
+                <div className="absolute -right-24 -top-36 -z-10 h-72 w-72 rounded-full border-[35px] border-orange-500/10 sm:h-96 sm:w-96 sm:border-[45px]" />
+
+                <div className="absolute -bottom-32 left-1/3 -z-10 h-72 w-72 rounded-full bg-red-500/10 blur-3xl" />
+
+                <div className="relative flex flex-col justify-between gap-6 p-5 sm:gap-7 sm:p-8 md:p-9 lg:flex-row lg:items-center lg:p-11">
+
+                    <div className="min-w-0 max-w-xl">
+
+                        <div className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-orange-400/20 bg-orange-500/10 px-3 py-2 text-[9px] font-black uppercase tracking-[0.14em] text-orange-300 sm:mb-5 sm:px-4 sm:text-[10px] sm:tracking-[0.18em]">
+                            <Utensils size={13} className="shrink-0" />
+                            <span>Vendor Workspace</span>
+                            <span className="h-1 w-1 shrink-0 rounded-full bg-orange-400" />
+                            <span>Menu Management</span>
+                        </div>
+
+                        <h1 className="text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                            Your Menu,
+                            <span className="mt-1 block bg-gradient-to-r from-orange-300 via-orange-400 to-red-400 bg-clip-text text-transparent">
+                                Your Signature.
+                            </span>
+                        </h1>
+
+                        <p className="mt-4 max-w-lg text-xs leading-6 text-stone-400 sm:text-sm sm:leading-7 md:text-base">
+                            Manage your delicious creations, control availability,
+                            update prices and keep your menu looking its best.
+                        </p>
+
+                        <div className="mt-6 flex flex-col gap-3 min-[420px]:flex-row sm:mt-7">
+
+                            <Link
+                                href="/vendor/menu/add"
+                                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-orange-950/30 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-orange-900/40 sm:px-6"
+                            >
+                                <Plus size={18} />
+                                Add Menu Item
+                                <ArrowUpRight
+                                    size={16}
+                                    className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+                                />
+                            </Link>
+
+                            <button
+                                onClick={refresh}
+                                disabled={loading}
+                                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-stone-300 backdrop-blur transition hover:bg-white/10 disabled:opacity-50"
+                            >
+                                <RefreshCw
+                                    size={16}
+                                    className={loading ? "animate-spin" : ""}
+                                />
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Hero Illustration */}
+                    <div className="relative mx-auto flex shrink-0 items-center justify-center py-3 sm:py-5 lg:mx-0 lg:py-0">
+
+                        <div className="absolute h-40 w-40 rounded-full bg-orange-500/10 blur-3xl sm:h-64 sm:w-64" />
+
+                        <div className="relative flex h-36 w-36 items-center justify-center rounded-full border border-orange-400/20 bg-gradient-to-br from-orange-500/15 to-red-500/5 sm:h-52 sm:w-52">
+
+                            <div className="flex h-24 w-24 items-center justify-center rounded-full border border-orange-300/20 bg-gradient-to-br from-orange-500/20 to-red-500/10 sm:h-36 sm:w-36">
+                                <Pizza
+                                    size={65}
+                                    strokeWidth={1.1}
+                                    className="text-orange-300 drop-shadow-[0_10px_25px_rgba(249,115,22,0.35)] sm:h-[90px] sm:w-[90px]"
+                                />
+                            </div>
+
+                            <div className="absolute -right-2 top-3 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#29201a] text-orange-400 shadow-xl sm:top-7 sm:h-12 sm:w-12 sm:rounded-2xl">
+                                <Sparkles size={19} />
+                            </div>
+
+                            <div className="absolute -bottom-1 left-0 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#29201a] text-emerald-400 shadow-xl sm:-bottom-2 sm:h-12 sm:w-12 sm:rounded-2xl">
+                                <CheckCircle2 size={19} />
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div className="flex gap-3">
-                    <button onClick={refresh} disabled={loading} className={btnOutline} title="Refresh">
-                        <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
-                    </button>
-                    <Link href="/vendor/menu/add" className={btnPrimary}>
-                        <Plus size={18} /> Add Menu Item
-                    </Link>
+                <div className="h-1 w-full bg-gradient-to-r from-orange-500 via-red-500 to-amber-400" />
+            </section>
+
+            {/* ================= STATISTICS ================= */}
+            <section>
+                <div className="mb-5 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:items-end min-[480px]:justify-between">
+
+                    <div>
+                        <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-600">
+                            <Package size={15} />
+                            Menu Insights
+                        </div>
+
+                        <h2 className="text-xl font-black tracking-tight text-stone-900 sm:text-2xl">
+                            Menu Overview
+                        </h2>
+
+                        <p className="mt-1 text-xs leading-6 text-stone-500 sm:text-sm">
+                            Monitor your menu inventory and item approval status.
+                        </p>
+                    </div>
+
+                    <div className="w-fit rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-semibold text-stone-500 shadow-sm">
+                        <span className="mr-2 inline-block h-2 w-2 rounded-full bg-emerald-500" />
+                        Inventory Summary
+                    </div>
                 </div>
-            </div>
 
-            {/* Stats */}
-            <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard label="Total Items" value={totalAll} icon={Package} loading={loading && !pagination} />
-                <StatCard
-                    label="Approved"
-                    value={statusCounts?.approved ?? 0}
-                    icon={CheckCircle2}
-                    tone="bg-emerald-50 text-emerald-600"
-                    loading={loading && !pagination}
-                />
-                <StatCard
-                    label="Pending Review"
-                    value={statusCounts?.pending ?? 0}
-                    icon={Clock}
-                    tone="bg-amber-50 text-amber-600"
-                    loading={loading && !pagination}
-                />
-                <StatCard
-                    label="Rejected"
-                    value={statusCounts?.rejected ?? 0}
-                    icon={XCircle}
-                    tone="bg-red-50 text-red-600"
-                    loading={loading && !pagination}
-                />
-            </div>
+                <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4 sm:gap-5">
 
-            {/* Filters */}
-            <div className="mb-7 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1fr_200px_160px_190px]">
-                    <div className="relative">
-                        <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" />
-                        <input
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search by item name..."
-                            className={`${inputClass} pl-11`}
+                    <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-white to-orange-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-orange-900/5">
+                        <StatCard
+                            label="Total Items"
+                            value={totalAll}
+                            icon={Package}
+                            loading={loading && !pagination}
                         />
                     </div>
 
-                    <select
-                        value={category}
-                        onChange={(e) => {
-                            setCategory(e.target.value);
-                            setPage(1);
-                        }}
-                        className={inputClass}
-                    >
-                        <option value="All">All Categories</option>
-                        {MENU_CATEGORIES.map((item) => (
-                            <option key={item} value={item}>
-                                {item}
-                            </option>
-                        ))}
-                    </select>
+                    <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-white to-emerald-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-900/5">
+                        <StatCard
+                            label="Approved"
+                            value={statusCounts?.approved ?? 0}
+                            icon={CheckCircle2}
+                            tone="bg-emerald-50 text-emerald-600"
+                            loading={loading && !pagination}
+                        />
+                    </div>
 
-                    <select
-                        value={status}
-                        onChange={(e) => {
-                            setStatus(e.target.value);
-                            setPage(1);
-                        }}
-                        className={inputClass}
-                    >
-                        <option value="All">All Status</option>
-                        <option value="approved">Approved</option>
-                        <option value="pending">Pending</option>
-                        <option value="rejected">Rejected</option>
-                        <option value="inactive">Inactive</option>
-                    </select>
+                    <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-white to-amber-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-amber-900/5">
+                        <StatCard
+                            label="Pending Review"
+                            value={statusCounts?.pending ?? 0}
+                            icon={Clock}
+                            tone="bg-amber-50 text-amber-600"
+                            loading={loading && !pagination}
+                        />
+                    </div>
 
-                    <select
-                        value={sort}
-                        onChange={(e) => {
-                            setSort(e.target.value);
-                            setPage(1);
-                        }}
-                        className={inputClass}
-                    >
-                        <option value="newest">Newest first</option>
-                        <option value="oldest">Oldest first</option>
-                        <option value="price_asc">Price: Low to High</option>
-                        <option value="price_desc">Price: High to Low</option>
-                    </select>
+                    <div className="rounded-2xl border border-red-100 bg-gradient-to-br from-white to-red-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-red-900/5">
+                        <StatCard
+                            label="Rejected"
+                            value={statusCounts?.rejected ?? 0}
+                            icon={XCircle}
+                            tone="bg-red-50 text-red-600"
+                            loading={loading && !pagination}
+                        />
+                    </div>
+                </div>
+            </section>
+
+            {/* ================= SEARCH AND FILTERS ================= */}
+            <section className="min-w-0 overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm sm:rounded-3xl">
+
+                <div className="flex items-center gap-3 border-b border-stone-100 px-4 py-4 sm:px-6 sm:py-5">
+
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+                        <SlidersHorizontal size={19} />
+                    </div>
+
+                    <div className="min-w-0">
+                        <h2 className="text-sm font-black text-stone-900 sm:text-base">
+                            Find Your Menu Items
+                        </h2>
+
+                        <p className="mt-0.5 text-[11px] text-stone-400 sm:text-xs">
+                            Search, filter and organize your menu.
+                        </p>
+                    </div>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between text-xs text-stone-400">
-                    <span>
-                        {pagination ? `${pagination.totalItems ?? 0} item(s) found` : "Loading..."}
-                    </span>
+                <div className="p-4 sm:p-6">
 
-                    {hasFilters && (
-                        <button onClick={clearFilters} className="font-semibold text-orange-600 hover:text-orange-700">
-                            Clear filters
-                        </button>
-                    )}
+                    <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_1fr]">
+
+                        {/* Search */}
+                        <div className="min-w-0">
+                            <label className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-stone-500">
+                                <Search size={13} />
+                                Search Items
+                            </label>
+
+                            <div className="group relative">
+                                <Search
+                                    size={18}
+                                    className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 transition group-focus-within:text-orange-500"
+                                />
+
+                                <input
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    placeholder="Search by item name..."
+                                    className={`${inputClass} h-12 w-full min-w-0 rounded-xl border-stone-200 bg-stone-50/70 pl-11 transition focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-500/10`}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Category */}
+                        <div className="min-w-0">
+                            <label className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-stone-500">
+                                <Pizza size={13} />
+                                Category
+                            </label>
+
+                            <select
+                                value={category}
+                                onChange={(e) => {
+                                    setCategory(e.target.value);
+                                    setPage(1);
+                                }}
+                                className={`${inputClass} h-12 w-full min-w-0 rounded-xl border-stone-200 bg-stone-50/70 transition focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-500/10`}
+                            >
+                                <option value="All">All Categories</option>
+
+                                {MENU_CATEGORIES.map((item) => (
+                                    <option key={item} value={item}>
+                                        {item}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Status */}
+                        <div className="min-w-0">
+                            <label className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-stone-500">
+                                <Filter size={13} />
+                                Item Status
+                            </label>
+
+                            <select
+                                value={status}
+                                onChange={(e) => {
+                                    setStatus(e.target.value);
+                                    setPage(1);
+                                }}
+                                className={`${inputClass} h-12 w-full min-w-0 rounded-xl border-stone-200 bg-stone-50/70 transition focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-500/10`}
+                            >
+                                <option value="All">All Status</option>
+                                <option value="approved">Approved</option>
+                                <option value="pending">Pending</option>
+                                <option value="rejected">Rejected</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+
+                        {/* Sort */}
+                        <div className="min-w-0">
+                            <label className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-stone-500">
+                                <SlidersHorizontal size={13} />
+                                Sort By
+                            </label>
+
+                            <select
+                                value={sort}
+                                onChange={(e) => {
+                                    setSort(e.target.value);
+                                    setPage(1);
+                                }}
+                                className={`${inputClass} h-12 w-full min-w-0 rounded-xl border-stone-200 bg-stone-50/70 transition focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-500/10`}
+                            >
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                                <option value="price_asc">Price: Low to High</option>
+                                <option value="price_desc">Price: High to Low</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="mt-5 flex flex-col gap-3 border-t border-stone-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+
+                        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
+
+                            <span className="rounded-lg bg-orange-50 px-3 py-2 font-bold text-orange-600">
+                                {pagination
+                                    ? `${pagination.totalItems ?? 0} item(s) found`
+                                    : "Loading..."}
+                            </span>
+
+                            {category !== "All" && (
+                                <span className="rounded-lg bg-stone-100 px-3 py-2 font-semibold text-stone-600">
+                                    {category}
+                                </span>
+                            )}
+
+                            {status !== "All" && (
+                                <span className="rounded-lg bg-stone-100 px-3 py-2 font-semibold capitalize text-stone-600">
+                                    {status}
+                                </span>
+                            )}
+                        </div>
+
+                        {hasFilters && (
+                            <button
+                                onClick={clearFilters}
+                                className="inline-flex w-fit shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-red-500 transition hover:bg-red-50 hover:text-red-600"
+                            >
+                                <RotateCcw size={14} />
+                                Clear All Filters
+                            </button>
+                        )}
+                    </div>
+                </div>
+            </section>
+
+            {/* ================= MENU ITEMS ================= */}
+            <section className="min-w-0">
+
+                <div className="mb-5 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:items-end min-[480px]:justify-between">
+
+                    <div className="min-w-0">
+                        <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-600">
+                            <Utensils size={15} />
+                            Your Collection
+                        </div>
+
+                        <h2 className="text-xl font-black tracking-tight text-stone-900 sm:text-2xl">
+                            My Menu Items
+                        </h2>
+
+                        <p className="mt-1 text-xs leading-6 text-stone-500 sm:text-sm">
+                            Manage your food products and their availability.
+                        </p>
+                    </div>
+
+                    <span className="w-fit rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-bold text-stone-500 shadow-sm">
+                        {items.length} Items on this page
+                    </span>
+                </div>
+
+                {loading ? (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 sm:gap-6">
+                        {Array.from({ length: 6 }).map((_, index) => (
+                            <div
+                                key={index}
+                                className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm sm:rounded-3xl"
+                            >
+                                <Skeleton className="aspect-[4/3] w-full rounded-none" />
+
+                                <div className="space-y-4 p-4 sm:p-5">
+                                    <Skeleton className="h-5 w-2/3" />
+                                    <Skeleton className="h-4 w-1/3" />
+                                    <Skeleton className="h-10 w-full rounded-xl" />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : items.length === 0 ? (
+                    <div className="relative overflow-hidden rounded-2xl border border-dashed border-orange-200 bg-gradient-to-br from-white via-orange-50/50 to-amber-50/50 px-4 py-14 text-center sm:rounded-3xl sm:px-5 sm:py-20">
+
+                        <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-200/20 blur-3xl" />
+                        <div className="absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-amber-200/20 blur-3xl" />
+
+                        <div className="relative">
+
+                            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-100 to-amber-100 text-orange-500 shadow-lg shadow-orange-900/5 sm:h-20 sm:w-20 sm:rounded-3xl">
+                                <Pizza size={35} strokeWidth={1.5} />
+                            </div>
+
+                            <h3 className="mt-6 text-xl font-black tracking-tight text-stone-900 sm:text-2xl">
+                                {hasFilters
+                                    ? "No Matching Items"
+                                    : "Your Menu Is Waiting!"}
+                            </h3>
+
+                            <p className="mx-auto mt-3 max-w-sm text-xs leading-7 text-stone-500 sm:text-sm">
+                                {hasFilters
+                                    ? "We couldn't find any items matching your current filters. Try adjusting your search or clearing the filters."
+                                    : "Start building your food collection. Add your first delicious creation and make it available to customers."}
+                            </p>
+
+                            {!hasFilters && (
+                                <Link
+                                    href="/vendor/menu/add"
+                                    className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-1 hover:shadow-xl"
+                                >
+                                    <Plus size={18} />
+                                    Add Your First Item
+                                </Link>
+                            )}
+
+                            {hasFilters && (
+                                <button
+                                    onClick={clearFilters}
+                                    className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-stone-900 px-6 py-3 text-sm font-bold text-white transition hover:bg-orange-600"
+                                >
+                                    <RotateCcw size={16} />
+                                    Clear Filters
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 sm:gap-6">
+
+                        {items.map((item) => (
+                            <article
+                                key={item._id}
+                                className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:shadow-xl hover:shadow-orange-950/10 sm:rounded-3xl sm:hover:-translate-y-2 sm:hover:shadow-2xl"
+                            >
+
+                                {/* Image */}
+                                <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-stone-100 to-stone-200">
+
+                                    {item.images?.[0] ? (
+                                        <img
+                                            src={item.images[0]}
+                                            alt={item.itemName}
+                                            className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                                        />
+                                    ) : (
+                                        <div className="flex h-full flex-col items-center justify-center text-stone-300">
+                                            <ImageIcon size={45} strokeWidth={1.3} />
+                                            <span className="mt-2 text-xs font-semibold">
+                                                No Image Available
+                                            </span>
+                                        </div>
+                                    )}
+
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/10 opacity-70 transition group-hover:opacity-90" />
+
+                                    {/* Status */}
+                                    <div className="absolute right-3 top-3 sm:right-4 sm:top-4">
+                                        <div className="rounded-xl border border-white/20 bg-white/90 p-1 shadow-lg backdrop-blur-md">
+                                            <StatusBadge status={item.status} />
+                                        </div>
+                                    </div>
+
+                                    {/* Category */}
+                                    <span className="absolute bottom-3 left-3 inline-flex max-w-[75%] items-center gap-2 truncate rounded-xl border border-white/20 bg-black/40 px-3 py-2 text-[11px] font-bold text-white shadow-lg backdrop-blur-md sm:bottom-4 sm:left-4 sm:text-xs">
+                                        <Pizza size={13} className="shrink-0" />
+                                        <span className="truncate">{item.category}</span>
+                                    </span>
+
+                                    {/* Image action - visible on mobile */}
+                                    <button
+                                        onClick={() => setViewItem(item)}
+                                        title="View details"
+                                        aria-label={`View ${item.itemName} details`}
+                                        className="absolute bottom-3 right-3 flex h-10 w-10 translate-y-0 items-center justify-center rounded-xl border border-white/20 bg-white/20 text-white opacity-100 shadow-lg backdrop-blur-md transition duration-300 hover:bg-white hover:text-orange-600 sm:bottom-4 sm:right-4 sm:translate-y-3 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
+                                    >
+                                        <Eye size={18} />
+                                    </button>
+                                </div>
+
+                                {/* Card Content */}
+                                <div className="flex flex-1 flex-col p-4 sm:p-5">
+
+                                    <div className="flex flex-col gap-3 min-[420px]:flex-row min-[420px]:items-start min-[420px]:justify-between">
+
+                                        <div className="min-w-0 flex-1">
+                                            <h3 className="truncate text-base font-black tracking-tight text-stone-900 transition group-hover:text-orange-600 sm:text-lg">
+                                                {item.itemName}
+                                            </h3>
+
+                                            <p className="mt-2 flex items-center gap-1.5 text-xs text-stone-400">
+                                                <MapPin
+                                                    size={13}
+                                                    className="shrink-0 text-orange-500"
+                                                />
+                                                <span className="truncate">
+                                                    {item.location}
+                                                </span>
+                                            </p>
+                                        </div>
+
+                                        <div className="w-fit shrink-0 rounded-xl bg-orange-50 px-3 py-2 min-[420px]:text-right">
+                                            <span className="block text-[9px] font-bold uppercase tracking-wider text-orange-400">
+                                                Price
+                                            </span>
+
+                                            <p className="mt-0.5 text-lg font-black text-orange-600">
+                                                {formatPrice(item.price)}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <p className="mt-4 line-clamp-2 min-h-10 text-xs leading-6 text-stone-500">
+                                        {item.description}
+                                    </p>
+
+                                    {/* Actions */}
+                                    <div className="mt-auto border-t border-stone-100 pt-4">
+
+                                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+
+                                            <button
+                                                onClick={() => toggleAvailability(item)}
+                                                disabled={
+                                                    togglingId === item._id ||
+                                                    (item.status !== "approved" &&
+                                                        item.status !== "inactive")
+                                                }
+                                                className={`inline-flex min-h-10 items-center gap-2 rounded-xl px-3 py-2.5 text-[11px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40 sm:text-xs ${item.status === "approved"
+                                                    ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                                                    : item.status === "inactive"
+                                                        ? "bg-stone-100 text-stone-700 hover:bg-stone-200"
+                                                        : "bg-stone-50 text-stone-400"
+                                                    }`}
+                                            >
+                                                {togglingId === item._id ? (
+                                                    <Loader2
+                                                        size={15}
+                                                        className="animate-spin"
+                                                    />
+                                                ) : (
+                                                    <Power size={15} />
+                                                )}
+
+                                                {item.status === "approved"
+                                                    ? "Deactivate"
+                                                    : item.status === "inactive"
+                                                        ? "Activate"
+                                                        : "Not available"}
+                                            </button>
+
+                                            <span className="text-[10px] font-medium text-stone-400">
+                                                Menu Item
+                                            </span>
+                                        </div>
+
+                                        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+
+                                            <button
+                                                onClick={() => setViewItem(item)}
+                                                title="View details"
+                                                className="flex min-h-10 items-center justify-center gap-1 rounded-xl border border-stone-200 bg-stone-50 py-2.5 text-[11px] font-bold text-stone-600 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-600 sm:gap-1.5 sm:text-xs"
+                                            >
+                                                <Eye size={14} />
+                                                View
+                                            </button>
+
+                                            <button
+                                                onClick={() => setEditItem(item)}
+                                                title="Edit"
+                                                className="flex min-h-10 items-center justify-center gap-1 rounded-xl border border-blue-100 bg-blue-50 py-2.5 text-[11px] font-bold text-blue-600 transition hover:border-blue-200 hover:bg-blue-100 sm:gap-1.5 sm:text-xs"
+                                            >
+                                                <Pencil size={14} />
+                                                Edit
+                                            </button>
+
+                                            <button
+                                                onClick={() => setDeleteTarget(item)}
+                                                title="Delete"
+                                                className="flex min-h-10 items-center justify-center gap-1 rounded-xl border border-red-100 bg-red-50 py-2.5 text-[11px] font-bold text-red-600 transition hover:border-red-200 hover:bg-red-100 sm:gap-1.5 sm:text-xs"
+                                            >
+                                                <Trash2 size={14} />
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                )}
+            </section>
+
+            {/* ================= PAGINATION ================= */}
+            <div className="min-w-0 overflow-x-auto rounded-2xl border border-stone-200 bg-white p-3 shadow-sm sm:p-4">
+                <div className="min-w-0">
+                    <Pagination
+                        page={page}
+                        totalPages={pagination?.totalPages ?? 1}
+                        disabled={loading}
+                        onChange={setPage}
+                    />
                 </div>
             </div>
 
-            {/* List */}
-            {loading ? (
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                    {Array.from({ length: 6 }).map((_, index) => (
-                        <div key={index} className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
-                            <Skeleton className="aspect-[4/3] w-full rounded-none" />
-                            <div className="space-y-3 p-5">
-                                <Skeleton className="h-5 w-2/3" />
-                                <Skeleton className="h-4 w-1/3" />
-                                <Skeleton className="h-10 w-full" />
+            {/* ================= DETAILS DIALOG ================= */}
+            <Dialog
+                open={Boolean(viewItem)}
+                onOpenChange={(open) => !open && setViewItem(null)}
+            >
+                <DialogContent className="max-h-[90dvh] w-[calc(100%-1rem)] max-w-2xl overflow-y-auto overflow-x-hidden rounded-2xl border-stone-200 p-0 sm:w-full sm:rounded-3xl">
+
+                    {viewItem && (
+                        <>
+                            <div className="relative overflow-hidden bg-[#19130f] px-4 py-6 text-white sm:px-6 sm:py-7">
+
+                                <div className="absolute -right-10 -top-20 h-48 w-48 rounded-full bg-orange-500/20 blur-3xl" />
+
+                                <DialogHeader className="relative">
+
+                                    <div className="mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-orange-400/20 bg-orange-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-orange-300">
+                                        <Pizza size={13} />
+                                        Menu Item Details
+                                    </div>
+
+                                    <DialogTitle className="break-words text-xl font-black text-white sm:text-2xl">
+                                        {viewItem.itemName}
+                                    </DialogTitle>
+
+                                    <DialogDescription className="mt-2 break-words text-xs text-stone-400 sm:text-sm">
+                                        {viewItem.category} · {viewItem.location}
+                                    </DialogDescription>
+                                </DialogHeader>
                             </div>
-                        </div>
-                    ))}
-                </div>
-            ) : items.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-5 py-20 text-center">
-                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-orange-400">
-                        <Pizza size={32} />
-                    </div>
-                    <h3 className="mt-5 text-xl font-black">
-                        {hasFilters ? "No items match your filters" : "Your menu is empty"}
-                    </h3>
-                    <p className="mx-auto mt-2 max-w-sm text-sm text-stone-400">
-                        {hasFilters
-                            ? "Try a different search or clear the filters."
-                            : "Start building your menu by adding your first item."}
-                    </p>
-                    {!hasFilters && (
-                        <Link href="/vendor/menu/add" className={`${btnPrimary} mt-6`}>
-                            <Plus size={18} /> Add Your First Item
-                        </Link>
-                    )}
-                </div>
-            ) : (
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                    {items.map((item) => (
-                        <article
-                            key={item._id}
-                            className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
-                        >
-                            <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
-                                {item.images?.[0] ? (
-                                    <img
-                                        src={item.images[0]}
-                                        alt={item.itemName}
-                                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                                    />
-                                ) : (
-                                    <div className="flex h-full items-center justify-center text-stone-300">
-                                        <Pizza size={45} />
+
+                            <div className="space-y-5 p-4 sm:space-y-6 sm:p-6">
+
+                                {viewItem.images?.length > 0 && (
+                                    <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
+                                        {viewItem.images.map((url) => (
+                                            <img
+                                                key={url}
+                                                src={url}
+                                                alt={viewItem.itemName}
+                                                className="aspect-[4/3] w-full rounded-xl border border-stone-100 object-cover shadow-sm transition hover:scale-[1.02] sm:rounded-2xl"
+                                            />
+                                        ))}
                                     </div>
                                 )}
 
-                                <div className="absolute right-3 top-3">
-                                    <StatusBadge status={item.status} />
-                                </div>
+                                <div>
+                                    <h4 className="mb-2 text-xs font-black uppercase tracking-wider text-stone-400">
+                                        Description
+                                    </h4>
 
-                                <span className="absolute bottom-3 left-3 max-w-[80%] truncate rounded-lg bg-black/60 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
-                                    {item.category}
-                                </span>
-                            </div>
-
-                            <div className="flex flex-1 flex-col p-5">
-                                <div className="flex items-start justify-between gap-3">
-                                    <div className="min-w-0">
-                                        <h3 className="truncate text-lg font-black">{item.itemName}</h3>
-                                        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-stone-400">
-                                            <MapPin size={13} />
-                                            <span className="truncate">{item.location}</span>
-                                        </p>
-                                    </div>
-                                    <p className="shrink-0 text-lg font-black text-red-600">
-                                        {formatPrice(item.price)}
+                                    <p className="break-words text-xs leading-7 text-stone-600 sm:text-sm">
+                                        {viewItem.description}
                                     </p>
                                 </div>
 
-                                <p className="mt-3 line-clamp-2 min-h-10 text-xs leading-5 text-stone-500">
-                                    {item.description}
-                                </p>
+                                <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3">
 
-                                <div className="mt-auto flex items-center justify-between border-t border-stone-100 pt-4">
-                                    <button
-                                        onClick={() => toggleAvailability(item)}
-                                        disabled={
-                                            togglingId === item._id ||
-                                            (item.status !== "approved" && item.status !== "inactive")
-                                        }
-                                        className="flex items-center gap-1.5 text-xs font-bold text-stone-500 transition hover:text-orange-600 disabled:cursor-not-allowed disabled:opacity-40"
-                                    >
-                                        {togglingId === item._id ? (
-                                            <Loader2 size={15} className="animate-spin" />
-                                        ) : (
-                                            <Power size={15} />
-                                        )}
-                                        {item.status === "approved"
-                                            ? "Deactivate"
-                                            : item.status === "inactive"
-                                                ? "Activate"
-                                                : "Not available"}
-                                    </button>
+                                    <div className="rounded-2xl border border-orange-100 bg-orange-50/70 p-4">
+                                        <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+                                            <Package size={17} />
+                                        </div>
 
-                                    <div className="flex gap-2">
-                                        <button
-                                            onClick={() => setViewItem(item)}
-                                            title="View details"
-                                            className="rounded-xl bg-stone-100 p-2.5 text-stone-600 transition hover:bg-stone-200"
-                                        >
-                                            <Eye size={16} />
-                                        </button>
-                                        <button
-                                            onClick={() => setEditItem(item)}
-                                            title="Edit"
-                                            className="rounded-xl bg-blue-50 p-2.5 text-blue-600 transition hover:bg-blue-100"
-                                        >
-                                            <Pencil size={16} />
-                                        </button>
-                                        <button
-                                            onClick={() => setDeleteTarget(item)}
-                                            title="Delete"
-                                            className="rounded-xl bg-red-50 p-2.5 text-red-600 transition hover:bg-red-100"
-                                        >
-                                            <Trash2 size={16} />
-                                        </button>
+                                        <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                                            Price
+                                        </p>
+
+                                        <p className="mt-1 text-lg font-black text-orange-600">
+                                            {formatPrice(viewItem.price)}
+                                        </p>
                                     </div>
-                                </div>
-                            </div>
-                        </article>
-                    ))}
-                </div>
-            )}
 
-            <Pagination
-                page={page}
-                totalPages={pagination?.totalPages ?? 1}
-                disabled={loading}
-                onChange={setPage}
-            />
+                                    <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
+                                        <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
+                                            <CheckCircle2 size={17} />
+                                        </div>
 
-            {/* Details dialog */}
-            <Dialog open={Boolean(viewItem)} onOpenChange={(open) => !open && setViewItem(null)}>
-                <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
-                    {viewItem && (
-                        <>
-                            <DialogHeader>
-                                <DialogTitle>{viewItem.itemName}</DialogTitle>
-                                <DialogDescription>
-                                    {viewItem.category} · {viewItem.location}
-                                </DialogDescription>
-                            </DialogHeader>
+                                        <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                                            Status
+                                        </p>
 
-                            {viewItem.images?.length > 0 && (
-                                <div className="grid grid-cols-2 gap-3">
-                                    {viewItem.images.map((url) => (
-                                        <img
-                                            key={url}
-                                            src={url}
-                                            alt={viewItem.itemName}
-                                            className="aspect-[4/3] w-full rounded-xl object-cover"
-                                        />
-                                    ))}
-                                </div>
-                            )}
-
-                            <p className="text-sm leading-6 text-stone-600">{viewItem.description}</p>
-
-                            <div className="grid grid-cols-3 gap-3 rounded-xl bg-stone-50 p-4 text-center">
-                                <div>
-                                    <p className="text-[11px] font-bold uppercase text-stone-400">Price</p>
-                                    <p className="mt-1 font-black text-red-600">{formatPrice(viewItem.price)}</p>
-                                </div>
-                                <div>
-                                    <p className="text-[11px] font-bold uppercase text-stone-400">Status</p>
-                                    <div className="mt-1">
-                                        <StatusBadge status={viewItem.status} />
+                                        <div className="mt-2">
+                                            <StatusBadge status={viewItem.status} />
+                                        </div>
                                     </div>
-                                </div>
-                                <div>
-                                    <p className="text-[11px] font-bold uppercase text-stone-400">Added</p>
-                                    <p className="mt-1 text-sm font-semibold">{formatDate(viewItem.createdAt)}</p>
+
+                                    <div className="rounded-2xl border border-sky-100 bg-sky-50/70 p-4 min-[420px]:col-span-2 sm:col-span-1">
+                                        <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
+                                            <Clock size={17} />
+                                        </div>
+
+                                        <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                                            Added
+                                        </p>
+
+                                        <p className="mt-1 text-sm font-bold text-stone-700">
+                                            {formatDate(viewItem.createdAt)}
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
                         </>
@@ -480,13 +890,29 @@ export default function VendorMenuPage() {
                 </DialogContent>
             </Dialog>
 
-            {/* Edit dialog */}
-            <Dialog open={Boolean(editItem)} onOpenChange={(open) => !open && setEditItem(null)}>
-                <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto">
-                    <DialogHeader>
-                        <DialogTitle>Edit Menu Item</DialogTitle>
-                        <DialogDescription>Update the details of your item.</DialogDescription>
-                    </DialogHeader>
+            {/* ================= EDIT DIALOG ================= */}
+            <Dialog
+                open={Boolean(editItem)}
+                onOpenChange={(open) => !open && setEditItem(null)}
+            >
+                <DialogContent className="max-h-[92dvh] w-[calc(100%-1rem)] max-w-2xl overflow-y-auto overflow-x-hidden rounded-2xl border-stone-200 p-4 sm:w-full sm:rounded-3xl sm:p-6">
+
+                    <div className="mb-2">
+
+                        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 sm:h-12 sm:w-12 sm:rounded-2xl">
+                            <Pencil size={22} />
+                        </div>
+
+                        <DialogHeader>
+                            <DialogTitle className="text-lg font-black text-stone-900 sm:text-xl">
+                                Edit Menu Item
+                            </DialogTitle>
+
+                            <DialogDescription className="mt-1 text-xs leading-6 text-stone-500 sm:text-sm">
+                                Update your product information, images and pricing.
+                            </DialogDescription>
+                        </DialogHeader>
+                    </div>
 
                     {editItem && (
                         <MenuItemForm
@@ -502,7 +928,7 @@ export default function VendorMenuPage() {
                 </DialogContent>
             </Dialog>
 
-            {/* Delete confirmation */}
+            {/* ================= DELETE CONFIRMATION ================= */}
             <ConfirmDialog
                 open={Boolean(deleteTarget)}
                 title="Delete this menu item?"

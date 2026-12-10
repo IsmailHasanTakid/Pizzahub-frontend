@@ -4,35 +4,29 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
-    LayoutDashboard,
-    Pizza,
-    ShoppingBag,
-    Star,
-    CreditCard,
-    Settings,
-    LogOut,
     UserRound,
     Store,
     Mail,
     Camera,
     Save,
     Loader2,
+    Crown,
+    ShieldCheck,
+    Sparkles,
+    ArrowUpRight,
+    ImagePlus,
+    CheckCircle2,
+    Settings,
+    UserCircle2,
+    BriefcaseBusiness,
+    BadgeCheck,
 } from "lucide-react";
 
-import { useSession, signOut, authClient } from "@/lib/auth-client";
+import { useSession, authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
-const menuItems = [
-    { label: "Overview", href: "/vendor/dashboard", icon: LayoutDashboard },
-    { label: "My Menu", href: "/vendor/menu", icon: Pizza },
-    { label: "Orders", href: "/vendor/orders", icon: ShoppingBag },
-    { label: "Reviews", href: "/vendor/reviews", icon: Star },
-    { label: "Subscription", href: "/vendor/subscription", icon: CreditCard },
-    { label: "Settings", href: "/vendor/settings", icon: Settings },
-];
 
 interface Profile {
     name: string;
@@ -186,157 +180,132 @@ export default function VendorSettings() {
         }
     };
 
-    // Logout
-    const handleLogout = async () => {
-        try {
-            await signOut();
-            toast.success("Logged out successfully!");
-            router.replace("/sign-in");
-        } catch {
-            toast.error("Logout failed. Please try again.");
-        }
-    };
-
     const showImage = image.trim() !== "" && !imageError;
 
     return (
-        <div className="min-h-screen bg-[#faf9f6] text-stone-800">
+        <div className="w-full min-w-0 space-y-6 pb-6 sm:space-y-7 sm:pb-10">
 
-            {/* Sidebar */}
-            <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-stone-200 bg-white lg:flex">
+            {/* Page Hero */}
+            <section className="relative min-w-0 overflow-hidden rounded-2xl bg-[#201713] p-5 text-white shadow-xl shadow-orange-950/5 sm:rounded-3xl sm:p-8 lg:p-10">
 
-                <div className="flex h-20 items-center gap-3 border-b border-stone-100 px-7">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500 text-white">
-                        <Pizza size={23} />
+                <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full bg-orange-500/20 blur-[90px]" />
+                <div className="pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-red-500/10 blur-[90px]" />
+
+                <div className="relative flex min-w-0 flex-col justify-between gap-6 md:flex-row md:items-end md:gap-7">
+
+                    <div className="min-w-0 max-w-2xl">
+                        <div className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-orange-400/20 bg-orange-500/10 px-3 py-2 text-[9px] font-extrabold uppercase tracking-[1.5px] text-orange-300 sm:px-3.5 sm:text-[10px] sm:tracking-[1.8px]">
+                            <Settings size={14} className="shrink-0" />
+                            Account Management
+                        </div>
+
+                        <h1 className="text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl">
+                            Your Account.
+                            <span className="mt-1 block bg-gradient-to-r from-orange-300 via-orange-400 to-amber-300 bg-clip-text text-transparent">
+                                Your Business.
+                            </span>
+                        </h1>
+
+                        <p className="mt-4 max-w-xl text-sm leading-6 text-stone-400 sm:leading-7">
+                            Manage your personal details, customize your
+                            vendor profile, and keep your business information
+                            up to date.
+                        </p>
                     </div>
 
-                    <div>
-                        <h1 className="text-xl font-black tracking-tight">
-                            Pizza<span className="text-orange-500">Hub</span>
-                        </h1>
-                        <p className="text-[10px] font-bold uppercase tracking-[2px] text-stone-400">
-                            Vendor Portal
-                        </p>
+                    <div className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-3 backdrop-blur-md sm:w-fit sm:p-4">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300">
+                            <ShieldCheck size={23} />
+                        </div>
+
+                        <div className="min-w-0">
+                            <p className="text-xs font-extrabold text-white">
+                                Account Security
+                            </p>
+                            <p className="mt-1 text-[10px] text-stone-400">
+                                Manage your profile securely
+                            </p>
+                        </div>
                     </div>
                 </div>
 
-                <div className="px-5 py-7">
-                    <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[2px] text-stone-400">
-                        Workspace
+                <div className="relative mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-white/10 pt-5 text-[11px] font-medium text-stone-400 sm:mt-9 sm:gap-x-6 sm:text-xs">
+                    <span className="flex items-center gap-2">
+                        <CheckCircle2 size={15} className="shrink-0 text-emerald-400" />
+                        Personal Information
+                    </span>
+
+                    <span className="flex items-center gap-2">
+                        <Store size={15} className="shrink-0 text-orange-400" />
+                        Business Profile
+                    </span>
+
+                    <span className="flex items-center gap-2">
+                        <BadgeCheck size={15} className="shrink-0 text-amber-400" />
+                        Vendor Account
+                    </span>
+                </div>
+            </section>
+
+            {/* Section Heading */}
+            <section className="flex min-w-0 flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                <div className="min-w-0">
+                    <div className="mb-2 flex items-center gap-2">
+                        <span className="h-1 w-7 rounded-full bg-orange-500" />
+                        <p className="text-[10px] font-extrabold uppercase tracking-[2px] text-orange-600">
+                            Personalization
+                        </p>
+                    </div>
+
+                    <h2 className="text-2xl font-black tracking-tight text-stone-900 sm:text-3xl">
+                        Account Settings
+                    </h2>
+
+                    <p className="mt-2 text-sm leading-6 text-stone-500">
+                        Update your personal information and business identity.
+                    </p>
+                </div>
+            </section>
+
+            {/* Loading */}
+            {loading ? (
+                <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-stone-200 bg-white px-5 text-center shadow-sm sm:min-h-[350px] sm:rounded-3xl">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50">
+                        <Loader2
+                            size={32}
+                            className="animate-spin text-orange-500"
+                        />
+                    </div>
+
+                    <p className="mt-5 text-sm font-bold text-stone-700">
+                        Loading your profile...
                     </p>
 
-                    <nav className="space-y-1.5">
-                        {menuItems.map((item) => {
-                            const Icon = item.icon;
-                            const active = item.href === "/vendor/settings";
-
-                            return (
-                                <Link
-                                    key={item.label}
-                                    href={item.href}
-                                    className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${active
-                                        ? "bg-orange-500 text-white shadow-lg shadow-orange-200"
-                                        : "text-stone-500 hover:bg-orange-50 hover:text-orange-600"
-                                        }`}
-                                >
-                                    <Icon size={19} />
-                                    {item.label}
-                                </Link>
-                            );
-                        })}
-                    </nav>
+                    <p className="mt-1 max-w-sm text-xs leading-5 text-stone-400">
+                        Please wait while we retrieve your account information.
+                    </p>
                 </div>
+            ) : (
+                <div className="grid min-w-0 grid-cols-1 items-start gap-5 sm:gap-6 xl:grid-cols-3">
 
-                <div className="mt-auto border-t border-stone-100 p-5">
-                    <button
-                        onClick={handleLogout}
-                        className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-stone-500 transition hover:bg-red-50 hover:text-red-600"
-                    >
-                        <LogOut size={19} />
-                        Logout
-                    </button>
-                </div>
-            </aside>
+                    {/* Profile Preview */}
+                    <div className="min-w-0 space-y-5 sm:space-y-6">
 
-            {/* Main Content */}
-            <main className="lg:ml-64">
+                        <section className="min-w-0 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm sm:rounded-3xl">
 
-                {/* Topbar */}
-                <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-stone-200 bg-white/90 px-5 backdrop-blur-xl md:px-9">
-                    <div>
-                        <p className="text-xs font-medium text-stone-400">
-                            Vendor Workspace
-                        </p>
-                        <h2 className="text-lg font-bold text-stone-800">
-                            Profile Settings
-                        </h2>
-                    </div>
+                            <div className="relative h-24 overflow-hidden bg-gradient-to-br from-[#321d15] via-[#6b2e1c] to-orange-600 sm:h-28">
+                                <div className="absolute -right-8 -top-16 h-40 w-40 rounded-full border-[20px] border-white/5" />
+                                <div className="absolute -bottom-16 left-10 h-40 w-40 rounded-full bg-orange-400/20 blur-2xl" />
 
-                    <div className="flex items-center gap-3">
-                        <div className="hidden text-right sm:block">
-                            <p className="text-sm font-bold">
-                                {vendorName}
-                            </p>
-                            <p className="text-xs text-stone-400">
-                                Vendor Account
-                            </p>
-                        </div>
-
-                        <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-orange-100 font-bold text-orange-600">
-                            {showImage ? (
-                                <img
-                                    src={image.trim()}
-                                    alt="Profile"
-                                    className="h-full w-full object-cover"
-                                    onError={() => setImageError(true)}
-                                />
-                            ) : (
-                                vendorName.charAt(0).toUpperCase()
-                            )}
-                        </div>
-                    </div>
-                </header>
-
-                {/* Settings Content */}
-                <div className="p-5 md:p-9">
-
-                    <div className="mb-8">
-                        <h1 className="text-2xl font-black text-stone-800">
-                            Account Settings
-                        </h1>
-                        <p className="mt-2 text-sm text-stone-500">
-                            Manage your personal information and business profile.
-                        </p>
-                    </div>
-
-                    {loading ? (
-                        <div className="flex min-h-[300px] items-center justify-center rounded-2xl border border-stone-200 bg-white">
-                            <div className="text-center">
-                                <Loader2
-                                    size={30}
-                                    className="mx-auto animate-spin text-orange-500"
-                                />
-                                <p className="mt-3 text-sm text-stone-400">
-                                    Loading profile...
-                                </p>
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-
-                            {/* Profile Card */}
-                            <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-                                <div className="mb-6">
-                                    <h3 className="text-lg font-bold">
-                                        Profile Picture
-                                    </h3>
-                                    <p className="mt-1 text-xs text-stone-400">
-                                        Your profile photo will appear across PizzaHub.
-                                    </p>
+                                <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-wider text-white backdrop-blur-md sm:left-5 sm:top-5">
+                                    <Sparkles size={12} />
+                                    Vendor Profile
                                 </div>
+                            </div>
 
-                                <div className="flex flex-col items-center text-center">
-                                    <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-orange-100 bg-orange-50 text-4xl font-black text-orange-500">
+                            <div className="px-4 pb-5 sm:px-6 sm:pb-6">
+                                <div className="-mt-11 flex justify-center sm:-mt-12">
+                                    <div className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-[24px] border-[5px] border-white bg-orange-50 text-4xl font-black text-orange-500 shadow-xl sm:h-28 sm:w-28 sm:rounded-[28px]">
                                         {showImage ? (
                                             <img
                                                 key={image}
@@ -350,64 +319,191 @@ export default function VendorSettings() {
                                             name.trim().charAt(0).toUpperCase() || "V"
                                         )}
                                     </div>
+                                </div>
 
-                                    <h3 className="mt-4 text-lg font-bold">
+                                <div className="mt-4 text-center">
+                                    <h3 className="break-words text-lg font-black text-stone-900 sm:text-xl">
                                         {name || "Vendor Name"}
                                     </h3>
 
-                                    <p className="mt-1 text-sm text-stone-400">
+                                    <p className="mt-1 break-all text-xs text-stone-400">
                                         {profile?.email}
                                     </p>
 
-                                    <span className="mt-3 rounded-full bg-orange-50 px-4 py-1.5 text-xs font-bold capitalize text-orange-600">
-                                        {profile?.role || "Vendor"}
+                                    <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-100 bg-orange-50 px-3 py-1.5 text-[10px] font-extrabold capitalize text-orange-600">
+                                            <BadgeCheck size={13} />
+                                            {profile?.role || "Vendor"}
+                                        </span>
+
+                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-[10px] font-extrabold text-emerald-600">
+                                            <CheckCircle2 size={13} />
+                                            Active Account
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="mt-6 border-t border-stone-100 pt-5">
+                                    <div className="mb-3 flex items-center justify-between">
+                                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-stone-400">
+                                            Profile Preview
+                                        </p>
+
+                                        <Camera size={15} className="text-orange-500" />
+                                    </div>
+
+                                    <div className="flex min-w-0 items-center gap-3 rounded-2xl bg-stone-50 p-3">
+                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-orange-500 shadow-sm">
+                                            <Store size={19} />
+                                        </div>
+
+                                        <div className="min-w-0">
+                                            <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                                                Business
+                                            </p>
+
+                                            <p className="truncate text-sm font-bold text-stone-800">
+                                                {businessName || "Your Business Name"}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* Subscription Summary */}
+                        <section className="relative min-w-0 overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-amber-50 p-4 shadow-sm sm:rounded-3xl sm:p-5">
+
+                            <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-orange-200/40 blur-3xl" />
+
+                            <div className="relative">
+                                <div className="flex items-center justify-between">
+                                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg shadow-orange-200">
+                                        <Crown size={21} />
+                                    </div>
+
+                                    <span className="rounded-full border border-orange-200 bg-white/80 px-3 py-1 text-[9px] font-extrabold uppercase tracking-wider text-orange-600">
+                                        Membership
                                     </span>
                                 </div>
 
-                                <div className="mt-7 border-t border-stone-100 pt-5">
-                                    <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-stone-600">
-                                        <Camera size={16} className="text-orange-500" />
-                                        Profile Image URL
-                                    </label>
+                                <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[1.5px] text-stone-400">
+                                    Current Subscription
+                                </p>
 
-                                    <input
-                                        type="url"
-                                        value={image}
-                                        onChange={(e) => {
-                                            setImage(e.target.value);
-                                            setImageError(false);
-                                        }}
-                                        placeholder="https://example.com/photo.jpg"
-                                        className="w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-                                    />
+                                <h3 className="mt-1 break-words text-2xl font-black capitalize text-stone-900">
+                                    {profile?.subscriptionPlan || "Free"} Plan
+                                </h3>
 
-                                    <p className="mt-2 text-xs leading-5 text-stone-400">
-                                        Paste a publicly accessible image URL.
-                                    </p>
+                                <p className="mt-2 text-xs leading-5 text-stone-500">
+                                    Manage your membership and explore available benefits.
+                                </p>
+
+                                <Link
+                                    href="/vendor/subscription"
+                                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-3 text-xs font-bold text-white transition hover:bg-orange-600"
+                                >
+                                    Manage Subscription
+                                    <ArrowUpRight size={15} />
+                                </Link>
+                            </div>
+                        </section>
+                    </div>
+
+                    {/* Main Form */}
+                    <div className="min-w-0 xl:col-span-2">
+                        <form
+                            onSubmit={handleSave}
+                            className="min-w-0 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm sm:rounded-3xl"
+                        >
+
+                            {/* Form Header */}
+                            <div className="border-b border-stone-100 p-4 sm:p-6 md:p-8">
+                                <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600 sm:h-12 sm:w-12 sm:rounded-2xl">
+                                        <UserRound size={24} />
+                                    </div>
+
+                                    <div className="min-w-0">
+                                        <h3 className="text-lg font-black text-stone-900 sm:text-xl">
+                                            Personal Information
+                                        </h3>
+
+                                        <p className="mt-1 text-xs leading-5 text-stone-400">
+                                            Manage your account details and profile information.
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
 
-                            {/* Profile Form */}
-                            <div className="xl:col-span-2">
-                                <form
-                                    onSubmit={handleSave}
-                                    className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm md:p-8"
-                                >
-                                    <div className="mb-7 border-b border-stone-100 pb-5">
-                                        <h3 className="text-lg font-bold">
-                                            Personal Information
-                                        </h3>
-                                        <p className="mt-1 text-xs text-stone-400">
-                                            Update your account details.
-                                        </p>
+                            <div className="min-w-0 space-y-7 p-4 sm:space-y-8 sm:p-6 md:p-8">
+
+                                {/* Profile Image URL */}
+                                <section className="min-w-0">
+                                    <div className="mb-4 flex items-center gap-2">
+                                        <Camera size={17} className="text-orange-500" />
+
+                                        <h4 className="text-sm font-extrabold text-stone-800">
+                                            Profile Picture
+                                        </h4>
                                     </div>
 
-                                    <div className="space-y-6">
+                                    <div className="rounded-2xl border border-dashed border-orange-200 bg-orange-50/40 p-3 sm:p-5">
+                                        <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
+                                            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-orange-100 bg-white text-orange-500 shadow-sm">
+                                                {showImage ? (
+                                                    <img
+                                                        src={image.trim()}
+                                                        alt="Profile"
+                                                        className="h-full w-full object-cover"
+                                                        onError={() => setImageError(true)}
+                                                        onLoad={() => setImageError(false)}
+                                                    />
+                                                ) : (
+                                                    <ImagePlus size={26} />
+                                                )}
+                                            </div>
+
+                                            <div className="min-w-0 flex-1">
+                                                <label className="mb-2 block text-xs font-bold text-stone-700">
+                                                    Profile Image URL
+                                                </label>
+
+                                                <input
+                                                    type="url"
+                                                    value={image}
+                                                    onChange={(e) => {
+                                                        setImage(e.target.value);
+                                                        setImageError(false);
+                                                    }}
+                                                    placeholder="https://example.com/photo.jpg"
+                                                    className="w-full min-w-0 rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-700 outline-none transition placeholder:text-stone-300 focus:border-orange-400 focus:ring-4 focus:ring-orange-100"
+                                                />
+
+                                                <p className="mt-2 text-[11px] leading-5 text-stone-400">
+                                                    Paste a publicly accessible image URL.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                {/* Personal Details */}
+                                <section className="min-w-0">
+                                    <div className="mb-5 flex items-center gap-2 border-b border-stone-100 pb-3">
+                                        <UserCircle2 size={17} className="text-orange-500" />
+
+                                        <h4 className="text-sm font-extrabold text-stone-800">
+                                            Personal Details
+                                        </h4>
+                                    </div>
+
+                                    <div className="space-y-5">
 
                                         {/* Name */}
-                                        <div>
-                                            <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-stone-600">
-                                                <UserRound size={16} className="text-orange-500" />
+                                        <div className="min-w-0">
+                                            <label className="mb-2 flex items-center gap-2 text-xs font-bold text-stone-600">
+                                                <UserRound size={15} className="text-orange-500" />
                                                 Full Name
                                             </label>
 
@@ -417,94 +513,129 @@ export default function VendorSettings() {
                                                 onChange={(e) => setName(e.target.value)}
                                                 placeholder="Enter your full name"
                                                 required
-                                                className="w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                                                className="w-full min-w-0 rounded-xl border border-stone-200 bg-stone-50/70 px-4 py-3.5 text-sm text-stone-700 outline-none transition placeholder:text-stone-300 hover:border-stone-300 focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-100"
                                             />
                                         </div>
 
                                         {/* Email */}
-                                        <div>
-                                            <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-stone-600">
-                                                <Mail size={16} className="text-orange-500" />
+                                        <div className="min-w-0">
+                                            <label className="mb-2 flex flex-wrap items-center gap-2 text-xs font-bold text-stone-600">
+                                                <Mail size={15} className="text-orange-500" />
                                                 Email Address
+
+                                                <span className="ml-auto rounded-md bg-stone-100 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-stone-400">
+                                                    Read Only
+                                                </span>
                                             </label>
 
                                             <input
                                                 type="email"
                                                 value={profile?.email || ""}
                                                 readOnly
-                                                className="w-full cursor-not-allowed rounded-xl border border-stone-200 bg-stone-100 px-4 py-3 text-sm text-stone-500 outline-none"
+                                                className="w-full min-w-0 cursor-not-allowed rounded-xl border border-stone-200 bg-stone-100 px-4 py-3.5 text-sm text-stone-500 outline-none"
                                             />
 
-                                            <p className="mt-2 text-xs text-stone-400">
-                                                Email address cannot be changed here.
+                                            <p className="mt-2 text-[11px] leading-5 text-stone-400">
+                                                Your email address cannot be changed here.
                                             </p>
                                         </div>
+                                    </div>
+                                </section>
 
-                                        {/* Business Name */}
-                                        {profile?.role === "vendor" && (
-                                            <div>
-                                                <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-stone-600">
-                                                    <Store size={16} className="text-orange-500" />
-                                                    Business Name
-                                                </label>
+                                {/* Business Details */}
+                                {profile?.role === "vendor" && (
+                                    <section className="min-w-0">
+                                        <div className="mb-5 flex items-center gap-2 border-b border-stone-100 pb-3">
+                                            <BriefcaseBusiness size={17} className="text-orange-500" />
 
-                                                <input
-                                                    type="text"
-                                                    value={businessName}
-                                                    onChange={(e) => setBusinessName(e.target.value)}
-                                                    placeholder="Enter your business name"
-                                                    className="w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-                                                />
-                                            </div>
-                                        )}
+                                            <h4 className="text-sm font-extrabold text-stone-800">
+                                                Business Information
+                                            </h4>
+                                        </div>
 
-                                        {/* Subscription */}
-                                        <div>
-                                            <label className="mb-2 block text-sm font-semibold text-stone-600">
-                                                Subscription Plan
+                                        <div className="min-w-0">
+                                            <label className="mb-2 flex items-center gap-2 text-xs font-bold text-stone-600">
+                                                <Store size={15} className="text-orange-500" />
+                                                Business Name
                                             </label>
 
-                                            <div className="flex items-center justify-between rounded-xl border border-orange-100 bg-orange-50/70 px-4 py-3">
-                                                <span className="text-sm font-bold capitalize text-stone-700">
-                                                    {profile?.subscriptionPlan || "Free"} Plan
-                                                </span>
+                                            <input
+                                                type="text"
+                                                value={businessName}
+                                                onChange={(e) => setBusinessName(e.target.value)}
+                                                placeholder="Enter your business name"
+                                                className="w-full min-w-0 rounded-xl border border-stone-200 bg-stone-50/70 px-4 py-3.5 text-sm text-stone-700 outline-none transition placeholder:text-stone-300 hover:border-stone-300 focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-100"
+                                            />
+                                        </div>
+                                    </section>
+                                )}
 
-                                                <Link
-                                                    href="/vendor/subscription"
-                                                    className="text-xs font-bold text-orange-600 hover:text-orange-700"
-                                                >
-                                                    Manage Plan
-                                                </Link>
+                                {/* Subscription */}
+                                <section className="min-w-0">
+                                    <div className="mb-4 flex items-center gap-2 border-b border-stone-100 pb-3">
+                                        <Crown size={17} className="text-orange-500" />
+
+                                        <h4 className="text-sm font-extrabold text-stone-800">
+                                            Subscription Plan
+                                        </h4>
+                                    </div>
+
+                                    <div className="flex min-w-0 flex-col justify-between gap-4 rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50/80 to-amber-50/50 p-4 sm:flex-row sm:items-center sm:p-5">
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-orange-500 shadow-sm">
+                                                <Crown size={21} />
+                                            </div>
+
+                                            <div className="min-w-0">
+                                                <p className="text-[10px] font-extrabold uppercase tracking-wider text-stone-400">
+                                                    Current Membership
+                                                </p>
+
+                                                <p className="mt-1 break-words text-base font-black capitalize text-stone-900">
+                                                    {profile?.subscriptionPlan || "Free"} Plan
+                                                </p>
                                             </div>
                                         </div>
-                                    </div>
 
-                                    {/* Save Button */}
-                                    <div className="mt-9 flex justify-end border-t border-stone-100 pt-6">
-                                        <button
-                                            type="submit"
-                                            disabled={saving}
-                                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-100 transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+                                        <Link
+                                            href="/vendor/subscription"
+                                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-extrabold text-orange-600 shadow-sm ring-1 ring-orange-100 transition hover:bg-orange-500 hover:text-white hover:ring-orange-500 sm:w-auto sm:shrink-0"
                                         >
-                                            {saving ? (
-                                                <>
-                                                    <Loader2 size={18} className="animate-spin" />
-                                                    Saving...
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <Save size={18} />
-                                                    Save Changes
-                                                </>
-                                            )}
-                                        </button>
+                                            Manage Plan
+                                            <ArrowUpRight size={15} />
+                                        </Link>
                                     </div>
-                                </form>
+                                </section>
                             </div>
-                        </div>
-                    )}
+
+                            {/* Form Footer */}
+                            <div className="flex flex-col-reverse justify-between gap-4 border-t border-stone-100 bg-stone-50/60 px-4 py-5 sm:flex-row sm:items-center sm:px-6 md:px-8">
+                                <p className="text-[11px] leading-5 text-stone-400">
+                                    Make sure your information is correct before saving.
+                                </p>
+
+                                <button
+                                    type="submit"
+                                    disabled={saving}
+                                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 px-7 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-orange-200/70 transition duration-200 hover:-translate-y-0.5 hover:from-red-700 hover:to-orange-600 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 sm:w-auto"
+                                >
+                                    {saving ? (
+                                        <>
+                                            <Loader2 size={18} className="animate-spin" />
+                                            Saving Changes...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Save size={18} />
+                                            Save Changes
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
-            </main>
+            )}
         </div>
     );
 }

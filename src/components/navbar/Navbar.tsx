@@ -75,8 +75,7 @@ export function Navbar() {
             <nav
                 className={cn(
                     "mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8",
-                    "transition-all duration-300",
-                    isScrolled ? "h-16" : "h-[76px]"
+                    "h-16 transition-all duration-300"
                 )}
             >
                 {/* Left: Logo */}

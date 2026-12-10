@@ -1,4 +1,4 @@
-// ডকের ৬টা category (Home page-এর Categories section-এও এটাই ব্যবহার করবে)
+
 export const MENU_CATEGORIES: string[] = [
     "Classic Pizzas",
     "Vegetarian Pizzas",

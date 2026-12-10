@@ -1,16 +1,19 @@
+
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Clock, ImagePlus, Loader2, Sparkles, X } from "lucide-react";
 import { toast } from "react-toastify";
 
 import { ApiError, apiFetch, getErrorMessage } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 import { MENU_CATEGORIES } from "@/lib/constants";
 import { btnOutline, btnPrimary, inputClass } from "@/lib/ui";
 import type { MenuItem } from "@/lib/types";
 
 const MAX_IMAGES = 4;
+const MENU_DRAFT_KEY = "pizzahub_pending_menu_item";
 const MAX_SIZE = 5 * 1024 * 1024;
 const VALID_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
@@ -20,7 +23,11 @@ interface MenuItemFormProps {
     onCancel?: () => void;
 }
 
-export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemFormProps) {
+export default function MenuItemForm({
+    initial,
+    onSuccess,
+    onCancel,
+}: MenuItemFormProps) {
     const isEdit = Boolean(initial);
 
     const [form, setForm] = useState({
@@ -30,17 +37,49 @@ export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemF
         price: initial ? String(initial.price) : "",
         location: initial?.location ?? "",
     });
+
     const [files, setFiles] = useState<File[]>([]);
     const [saving, setSaving] = useState(false);
     const [limitMessage, setLimitMessage] = useState<string | null>(null);
+    const [autoSubmitAfterImages, setAutoSubmitAfterImages] = useState(false);
 
-    const previews = useMemo(() => files.map((file) => URL.createObjectURL(file)), [files]);
+    const autoSubmitStarted = useRef(false);
+    const submittingRef = useRef(false);
 
+    const previews = useMemo(
+        () => files.map((file) => URL.createObjectURL(file)),
+        [files]
+    );
+
+    // Cleanup image preview URLs
     useEffect(() => {
         return () => previews.forEach((url) => URL.revokeObjectURL(url));
     }, [previews]);
 
-    // পুরোনো category থাকলেও edit ফর্মে দেখাবে
+    // Restore saved form data after returning from Premium checkout
+    useEffect(() => {
+        if (isEdit) return;
+
+        const savedDraft = sessionStorage.getItem(MENU_DRAFT_KEY);
+
+        if (!savedDraft) return;
+
+        try {
+            const parsedDraft = JSON.parse(savedDraft);
+
+            if (parsedDraft.form) {
+                setForm((previous) => ({
+                    ...previous,
+                    ...parsedDraft.form,
+                }));
+
+                setAutoSubmitAfterImages(true);
+            }
+        } catch {
+            sessionStorage.removeItem(MENU_DRAFT_KEY);
+        }
+    }, [isEdit]);
+
     const categoryOptions =
         initial && !MENU_CATEGORIES.includes(initial.category)
             ? [initial.category, ...MENU_CATEGORIES]
@@ -49,6 +88,50 @@ export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemF
     const updateField = (key: keyof typeof form, value: string) =>
         setForm((previous) => ({ ...previous, [key]: value }));
 
+    // Save form data before redirecting to Stripe
+    const saveMenuDraft = () => {
+        sessionStorage.setItem(
+            MENU_DRAFT_KEY,
+            JSON.stringify({
+                form,
+                returnPath: window.location.pathname,
+                createdAt: Date.now(),
+            })
+        );
+    };
+
+    // Create Stripe Checkout and redirect
+    const redirectToCheckout = async () => {
+        const { data } = await authClient.token();
+
+        if (!data?.token) {
+            throw new Error("Please sign in again.");
+        }
+
+        const res = await fetch(
+            `${process.env.NEXT_PUBLIC_API_URL}/api/subscription/checkout`,
+            {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${data.token}`,
+                },
+            }
+        );
+
+        const result = await res.json();
+
+        if (!res.ok) {
+            throw new Error(result.message || "Unable to start checkout.");
+        }
+
+        if (!result.url) {
+            throw new Error("Stripe Checkout URL was not returned.");
+        }
+
+        window.location.href = result.url;
+    };
+
+    // Validate and select images
     const handleFiles = (list: FileList | null) => {
         if (!list || list.length === 0) return;
 
@@ -71,11 +154,16 @@ export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemF
             }
         }
 
+        autoSubmitStarted.current = false;
         setFiles(picked);
     };
 
-    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+    // Submit menu item
+    const handleSubmit = async (event?: FormEvent) => {
+        event?.preventDefault();
+
+        if (submittingRef.current) return;
+
         setLimitMessage(null);
 
         const price = Number(form.price);
@@ -100,46 +188,115 @@ export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemF
         }
 
         try {
+            submittingRef.current = true;
             setSaving(true);
 
             const data = new FormData();
+
             data.append("itemName", form.itemName.trim());
             data.append("category", form.category);
             data.append("description", form.description.trim());
             data.append("price", String(price));
             data.append("location", form.location.trim());
+
             files.forEach((file) => data.append("images", file));
 
-            await apiFetch(isEdit ? `/api/menu/${initial!._id}` : "/api/menu", {
-                method: isEdit ? "PATCH" : "POST",
-                body: data,
-            });
+            await apiFetch(
+                isEdit ? `/api/menu/${initial!._id}` : "/api/menu",
+                {
+                    method: isEdit ? "PATCH" : "POST",
+                    body: data,
+                }
+            );
+
+            // Clear saved draft only after successful creation
+            if (!isEdit) {
+                sessionStorage.removeItem(MENU_DRAFT_KEY);
+            }
 
             toast.success(
-                isEdit ? "Menu item updated successfully!" : "Menu item submitted for admin approval!"
+                isEdit
+                    ? "Menu item updated successfully!"
+                    : "Menu item submitted for admin approval!"
             );
+
             onSuccess();
         } catch (error) {
-            if (error instanceof ApiError && error.status === 403 && /free plan/i.test(error.message)) {
+            const isMenuLimitError =
+                !isEdit &&
+                error instanceof ApiError &&
+                error.status === 403 &&
+                /free plan/i.test(error.message);
+
+            if (isMenuLimitError) {
                 setLimitMessage(error.message);
+
+                try {
+                    saveMenuDraft();
+
+                    toast.info(
+                        "Menu limit reached. Redirecting to Premium checkout..."
+                    );
+
+                    await redirectToCheckout();
+                } catch (checkoutError) {
+                    toast.error(
+                        getErrorMessage(
+                            checkoutError,
+                            "Unable to start Premium checkout."
+                        )
+                    );
+                }
             } else {
-                toast.error(getErrorMessage(error, "Unable to save menu item."));
+                toast.error(
+                    getErrorMessage(error, "Unable to save menu item.")
+                );
             }
         } finally {
+            submittingRef.current = false;
             setSaving(false);
         }
     };
+
+    // Automatically submit after selecting images on return from Premium
+    useEffect(() => {
+        if (
+            !autoSubmitAfterImages ||
+            files.length === 0 ||
+            saving ||
+            autoSubmitStarted.current
+        ) {
+            return;
+        }
+
+        autoSubmitStarted.current = true;
+
+        void handleSubmit();
+    }, [autoSubmitAfterImages, files, saving]);
 
     return (
         <form onSubmit={handleSubmit} className="space-y-5">
             {limitMessage && (
                 <div className="rounded-xl border border-orange-200 bg-orange-50 p-4">
                     <div className="flex items-start gap-3">
-                        <Sparkles size={20} className="mt-0.5 shrink-0 text-orange-600" />
+                        <Sparkles
+                            size={20}
+                            className="mt-0.5 shrink-0 text-orange-600"
+                        />
+
                         <div>
-                            <p className="text-sm font-bold text-orange-800">Free plan limit reached</p>
-                            <p className="mt-1 text-xs leading-5 text-orange-700">{limitMessage}</p>
-                            <Link href="/vendor/subscription" className={`${btnPrimary} mt-3 !px-4 !py-2 text-xs`}>
+                            <p className="text-sm font-bold text-orange-800">
+                                Free plan limit reached
+                            </p>
+
+                            <p className="mt-1 text-xs leading-5 text-orange-700">
+                                {limitMessage}
+                            </p>
+
+                            <Link
+                                href="/vendor/subscription"
+                                className={`${btnPrimary} mt-3 !px-4 !py-2 text-xs`}
+                            >
                                 Upgrade to Premium
                             </Link>
                         </div>
@@ -148,7 +305,10 @@ export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemF
             )}
 
             <div>
-                <label className="mb-2 block text-sm font-bold">Item Name *</label>
+                <label className="mb-2 block text-sm font-bold">
+                    Item Name *
+                </label>
+
                 <input
                     required
                     maxLength={100}
@@ -161,7 +321,10 @@ export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemF
 
             <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                    <label className="mb-2 block text-sm font-bold">Category *</label>
+                    <label className="mb-2 block text-sm font-bold">
+                        Category *
+                    </label>
+
                     <select
                         value={form.category}
                         onChange={(e) => updateField("category", e.target.value)}
@@ -176,7 +339,10 @@ export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemF
                 </div>
 
                 <div>
-                    <label className="mb-2 block text-sm font-bold">Price (USD) *</label>
+                    <label className="mb-2 block text-sm font-bold">
+                        Price (USD) *
+                    </label>
+
                     <input
                         required
                         type="number"
@@ -192,7 +358,10 @@ export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemF
             </div>
 
             <div>
-                <label className="mb-2 block text-sm font-bold">Location (area / city) *</label>
+                <label className="mb-2 block text-sm font-bold">
+                    Location (area / city) *
+                </label>
+
                 <input
                     required
                     maxLength={100}
@@ -204,7 +373,10 @@ export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemF
             </div>
 
             <div>
-                <label className="mb-2 block text-sm font-bold">Description *</label>
+                <label className="mb-2 block text-sm font-bold">
+                    Description *
+                </label>
+
                 <textarea
                     required
                     rows={4}
@@ -226,10 +398,15 @@ export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemF
                     <div className="rounded-xl bg-orange-100 p-3 text-orange-600">
                         <ImagePlus size={24} />
                     </div>
-                    <p className="mt-3 text-sm font-bold text-stone-700">Click to upload images</p>
+
+                    <p className="mt-3 text-sm font-bold text-stone-700">
+                        Click to upload images
+                    </p>
+
                     <p className="mt-1 text-xs text-stone-400">
                         JPG, PNG or WEBP · up to {MAX_IMAGES} images · 5MB each
                     </p>
+
                     <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
@@ -245,12 +422,22 @@ export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemF
                 {previews.length > 0 && (
                     <div className="mt-3 grid grid-cols-4 gap-3">
                         {previews.map((url, index) => (
-                            <div key={url} className="relative aspect-square overflow-hidden rounded-xl bg-stone-100">
-                                <img src={url} alt={`Preview ${index + 1}`} className="h-full w-full object-cover" />
+                            <div
+                                key={url}
+                                className="relative aspect-square overflow-hidden rounded-xl bg-stone-100"
+                            >
+                                <img
+                                    src={url}
+                                    alt={`Preview ${index + 1}`}
+                                    className="h-full w-full object-cover"
+                                />
+
                                 <button
                                     type="button"
                                     onClick={() =>
-                                        setFiles((previous) => previous.filter((_, i) => i !== index))
+                                        setFiles((previous) =>
+                                            previous.filter((_, i) => i !== index)
+                                        )
                                     }
                                     className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
                                     aria-label="Remove image"
@@ -267,6 +454,7 @@ export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemF
                         <p className="mb-2 text-xs text-stone-400">
                             Current images (upload new ones only if you want to replace all of them):
                         </p>
+
                         <div className="grid grid-cols-4 gap-3">
                             {initial.images.map((url) => (
                                 <img
@@ -283,9 +471,16 @@ export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemF
 
             {!isEdit && (
                 <div className="flex items-start gap-3 rounded-xl border border-amber-100 bg-amber-50 p-4">
-                    <Clock size={19} className="mt-0.5 shrink-0 text-amber-600" />
+                    <Clock
+                        size={19}
+                        className="mt-0.5 shrink-0 text-amber-600"
+                    />
+
                     <div>
-                        <p className="text-sm font-bold text-amber-800">Admin approval required</p>
+                        <p className="text-sm font-bold text-amber-800">
+                            Admin approval required
+                        </p>
+
                         <p className="mt-1 text-xs leading-5 text-amber-700">
                             Your item stays pending until an admin approves it. Only approved items appear on the menu.
                         </p>
@@ -295,15 +490,25 @@ export default function MenuItemForm({ initial, onSuccess, onCancel }: MenuItemF
 
             <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
                 {onCancel && (
-                    <button type="button" onClick={onCancel} disabled={saving} className={btnOutline}>
+                    <button
+                        type="button"
+                        onClick={onCancel}
+                        disabled={saving}
+                        className={btnOutline}
+                    >
                         Cancel
                     </button>
                 )}
 
-                <button type="submit" disabled={saving} className={btnPrimary}>
+                <button
+                    type="submit"
+                    disabled={saving}
+                    className={btnPrimary}
+                >
                     {saving ? (
                         <>
-                            <Loader2 size={18} className="animate-spin" /> Saving...
+                            <Loader2 size={18} className="animate-spin" />
+                            Saving...
                         </>
                     ) : isEdit ? (
                         "Update Item"
