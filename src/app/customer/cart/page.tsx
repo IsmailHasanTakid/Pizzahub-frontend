@@ -17,7 +17,19 @@ export default function CartPage() {
     const [cart, setCart] = useState<CartItem[]>([]);
 
     useEffect(() => {
-        setCart(getCart());
+        const syncCart = () => {
+            setCart(getCart());
+        };
+
+        syncCart();
+
+        window.addEventListener("cart-updated", syncCart);
+        window.addEventListener("storage", syncCart);
+
+        return () => {
+            window.removeEventListener("cart-updated", syncCart);
+            window.removeEventListener("storage", syncCart);
+        };
     }, []);
 
     const handleQuantity = (id: string, quantity: number) => {

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 
@@ -12,11 +12,28 @@ import {
     BadgeCheck,
     ChevronLeft,
     ChevronRight,
+    X,
+    ShoppingBag,
+    CalendarDays,
+    Phone,
 } from "lucide-react";
 
 import { useSession } from "@/lib/auth-client";
+import { apiFetch, getErrorMessage } from "@/lib/api";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+// Get tomorrow's date in local timezone
+const getTomorrowDate = () => {
+    const date = new Date();
+    date.setDate(date.getDate() + 1);
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+};
 
 // Menu Item Interface
 interface MenuItem {
@@ -50,10 +67,19 @@ export default function MenuDetailsPage() {
 
     const id = typeof params.id === "string" ? params.id : "";
 
-    // States
+    // Menu States
     const [menuItem, setMenuItem] = useState<MenuItem | null>(null);
     const [loading, setLoading] = useState(true);
     const [selectedImage, setSelectedImage] = useState(0);
+
+    // Order Form States
+    const [isOrderFormOpen, setIsOrderFormOpen] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const [deliveryDate, setDeliveryDate] = useState(getTomorrowDate());
+    const [deliveryAddress, setDeliveryAddress] = useState("");
+    const [phone, setPhone] = useState("");
+    const [message, setMessage] = useState("");
 
     // Authentication Redirect
     useEffect(() => {
@@ -94,9 +120,7 @@ export default function MenuDetailsPage() {
                 }
 
                 toast.error(
-                    error instanceof Error
-                        ? error.message
-                        : "Something went wrong."
+                    getErrorMessage(error, "Something went wrong.")
                 );
 
                 setMenuItem(null);
@@ -131,6 +155,50 @@ export default function MenuDetailsPage() {
             (prev - 1 + menuItem.images.length) %
             menuItem.images.length
         );
+    };
+
+    // Submit Customer Order
+    const handlePlaceOrder = async (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+
+        if (!menuItem || isSubmitting) return;
+
+        setIsSubmitting(true);
+
+        try {
+            const result = await apiFetch("/api/orders", {
+                method: "POST",
+                body: {
+                    items: [
+                        {
+                            menuItemId: menuItem._id,
+                            quantity: 1,
+                        },
+                    ],
+                    deliveryDate,
+                    deliveryAddress: deliveryAddress.trim(),
+                    phone: phone.trim(),
+                    message: message.trim(),
+                },
+            });
+
+            toast.success(
+                result.message || "Your order has been placed successfully!"
+            );
+
+            setIsOrderFormOpen(false);
+
+            // Navigate to Customer Orders
+            router.push("/customer/orders");
+
+        } catch (error) {
+            toast.error(
+                getErrorMessage(error, "Failed to place your order.")
+            );
+
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     // Authentication Loading
@@ -370,11 +438,10 @@ export default function MenuDetailsPage() {
                         {/* Order Button */}
                         {canOrder && (
                             <button
-                                onClick={() => {
-                                    toast.info("Order form is coming next.");
-                                }}
-                                className="mt-8 w-full rounded-xl bg-orange-500 px-6 py-4 font-bold text-white transition hover:bg-orange-600"
+                                onClick={() => setIsOrderFormOpen(true)}
+                                className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-4 font-bold text-white transition hover:bg-orange-600"
                             >
+                                <ShoppingBag size={20} />
                                 Order Now
                             </button>
                         )}
@@ -395,6 +462,189 @@ export default function MenuDetailsPage() {
                     </div>
                 </div>
             </div>
+
+            {/* ================================= */}
+            {/* ORDER FORM MODAL */}
+            {/* ================================= */}
+
+            {isOrderFormOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm">
+
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="order-form-title"
+                        className="my-auto w-full max-w-xl rounded-2xl bg-white shadow-2xl dark:bg-gray-900"
+                    >
+
+                        {/* Modal Header */}
+                        <div className="flex items-center justify-between border-b border-gray-200 p-5 dark:border-gray-800">
+                            <div>
+                                <h2
+                                    id="order-form-title"
+                                    className="text-xl font-bold text-gray-900 dark:text-white"
+                                >
+                                    Complete Your Order
+                                </h2>
+
+                                <p className="mt-1 text-sm text-gray-500">
+                                    Enter your delivery information.
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                disabled={isSubmitting}
+                                onClick={() => setIsOrderFormOpen(false)}
+                                aria-label="Close order form"
+                                className="rounded-full p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50 dark:hover:bg-gray-800 dark:hover:text-white"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        {/* Order Form */}
+                        <form
+                            onSubmit={handlePlaceOrder}
+                            className="space-y-5 p-5"
+                        >
+
+                            {/* Order Summary */}
+                            <div className="rounded-xl border border-orange-200 bg-orange-50 p-4 dark:border-orange-500/20 dark:bg-orange-500/10">
+                                <div className="flex items-center justify-between gap-3">
+                                    <div>
+                                        <p className="font-bold text-gray-900 dark:text-white">
+                                            {menuItem.itemName}
+                                        </p>
+
+                                        <p className="mt-1 text-sm text-gray-500">
+                                            Quantity: 1
+                                        </p>
+                                    </div>
+
+                                    <p className="text-lg font-bold text-orange-600 dark:text-orange-400">
+                                        {new Intl.NumberFormat("en-US", {
+                                            style: "currency",
+                                            currency: "USD",
+                                        }).format(menuItem.price)}
+                                    </p>
+                                </div>
+
+                                <div className="mt-3 flex justify-between border-t border-orange-200 pt-3 text-sm font-bold dark:border-orange-500/20">
+                                    <span className="text-gray-700 dark:text-gray-300">
+                                        Total Amount
+                                    </span>
+
+                                    <span className="text-orange-600 dark:text-orange-400">
+                                        {new Intl.NumberFormat("en-US", {
+                                            style: "currency",
+                                            currency: "USD",
+                                        }).format(menuItem.price)}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Delivery Date */}
+                            <div>
+                                <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-200">
+                                    <CalendarDays size={17} className="text-orange-500" />
+                                    Delivery Date
+                                </label>
+
+                                <input
+                                    type="date"
+                                    required
+                                    min={getTomorrowDate()}
+                                    value={deliveryDate}
+                                    onChange={(e) => setDeliveryDate(e.target.value)}
+                                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                                />
+                            </div>
+
+                            {/* Delivery Address */}
+                            <div>
+                                <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-200">
+                                    <MapPin size={17} className="text-orange-500" />
+                                    Delivery Address
+                                </label>
+
+                                <textarea
+                                    required
+                                    minLength={5}
+                                    maxLength={300}
+                                    rows={3}
+                                    value={deliveryAddress}
+                                    onChange={(e) => setDeliveryAddress(e.target.value)}
+                                    placeholder="Enter your complete delivery address..."
+                                    className="w-full resize-none rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                                />
+                            </div>
+
+                            {/* Phone Number */}
+                            <div>
+                                <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-200">
+                                    <Phone size={17} className="text-orange-500" />
+                                    Phone Number
+                                </label>
+
+                                <input
+                                    type="tel"
+                                    required
+                                    minLength={7}
+                                    maxLength={20}
+                                    pattern="[0-9+() -]{7,20}"
+                                    value={phone}
+                                    onChange={(e) => setPhone(e.target.value)}
+                                    placeholder="Enter your phone number"
+                                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                                />
+                            </div>
+
+                            {/* Additional Message */}
+                            <div>
+                                <label className="mb-2 block text-sm font-semibold text-gray-800 dark:text-gray-200">
+                                    Special Instructions
+                                    <span className="ml-2 font-normal text-gray-400">
+                                        (Optional)
+                                    </span>
+                                </label>
+
+                                <textarea
+                                    rows={2}
+                                    maxLength={500}
+                                    value={message}
+                                    onChange={(e) => setMessage(e.target.value)}
+                                    placeholder="Any special delivery instructions?"
+                                    className="w-full resize-none rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                                />
+                            </div>
+
+                            {/* Submit Button */}
+                            <button
+                                type="submit"
+                                disabled={isSubmitting}
+                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-4 font-bold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                {isSubmitting ? (
+                                    <>
+                                        <Loader2 size={20} className="animate-spin" />
+                                        Placing Order...
+                                    </>
+                                ) : (
+                                    <>
+                                        <ShoppingBag size={20} />
+                                        Place Order
+                                    </>
+                                )}
+                            </button>
+
+                            <p className="text-center text-xs text-gray-500">
+                                No online payment is required for this demo order.
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

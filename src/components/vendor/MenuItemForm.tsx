@@ -42,7 +42,11 @@ export default function MenuItemForm({
     const [saving, setSaving] = useState(false);
     const [limitMessage, setLimitMessage] = useState<string | null>(null);
     const [autoSubmitAfterImages, setAutoSubmitAfterImages] = useState(false);
+    const [imageUrls, setImageUrls] = useState<string[]>(
+        []
+    );
 
+    const [imageUrlInput, setImageUrlInput] = useState("");
     const autoSubmitStarted = useRef(false);
     const submittingRef = useRef(false);
 
@@ -130,15 +134,50 @@ export default function MenuItemForm({
 
         window.location.href = result.url;
     };
+    const handleAddImageUrl = () => {
+        const url = imageUrlInput.trim();
 
+        if (!url) {
+            toast.error("Please enter an image URL.");
+            return;
+        }
+
+        try {
+            const parsedUrl = new URL(url);
+
+            if (
+                parsedUrl.protocol !== "http:" &&
+                parsedUrl.protocol !== "https:"
+            ) {
+                toast.error("Please enter a valid HTTP or HTTPS image URL.");
+                return;
+            }
+        } catch {
+            toast.error("Please enter a valid image URL.");
+            return;
+        }
+
+        if (files.length + imageUrls.length >= MAX_IMAGES) {
+            toast.error(`You can add a maximum of ${MAX_IMAGES} images.`);
+            return;
+        }
+
+        if (imageUrls.includes(url)) {
+            toast.error("This image URL has already been added.");
+            return;
+        }
+
+        setImageUrls((previous) => [...previous, url]);
+        setImageUrlInput("");
+    };
     // Validate and select images
     const handleFiles = (list: FileList | null) => {
         if (!list || list.length === 0) return;
 
         const picked = Array.from(list);
 
-        if (picked.length > MAX_IMAGES) {
-            toast.error(`You can upload a maximum of ${MAX_IMAGES} images.`);
+        if (files.length + imageUrls.length + picked.length > MAX_IMAGES) {
+            toast.error(`You can add a maximum of ${MAX_IMAGES} images in total.`);
             return;
         }
 
@@ -182,8 +221,8 @@ export default function MenuItemForm({
             return;
         }
 
-        if (!isEdit && files.length === 0) {
-            toast.error("Please upload at least one image.");
+        if (!isEdit && files.length === 0 && imageUrls.length === 0) {
+            toast.error("Please upload or add at least one image.");
             return;
         }
 
@@ -200,7 +239,7 @@ export default function MenuItemForm({
             data.append("location", form.location.trim());
 
             files.forEach((file) => data.append("images", file));
-
+            data.append("imageUrls", JSON.stringify(imageUrls));
             await apiFetch(
                 isEdit ? `/api/menu/${initial!._id}` : "/api/menu",
                 {
@@ -394,6 +433,7 @@ export default function MenuItemForm({
                     Images {!isEdit && "*"}
                 </label>
 
+                {/* Gallery Upload */}
                 <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50 px-5 py-7 text-center transition hover:border-orange-400 hover:bg-orange-50/50">
                     <div className="rounded-xl bg-orange-100 p-3 text-orange-600">
                         <ImagePlus size={24} />
@@ -404,7 +444,7 @@ export default function MenuItemForm({
                     </p>
 
                     <p className="mt-1 text-xs text-stone-400">
-                        JPG, PNG or WEBP · up to {MAX_IMAGES} images · 5MB each
+                        JPG, PNG or WEBP · Maximum 4 images · 5MB each
                     </p>
 
                     <input
@@ -419,8 +459,41 @@ export default function MenuItemForm({
                     />
                 </label>
 
-                {previews.length > 0 && (
-                    <div className="mt-3 grid grid-cols-4 gap-3">
+                {/* Image URL */}
+                <div className="mt-4">
+                    <label className="mb-2 block text-sm font-bold">
+                        Or Add Image URL
+                    </label>
+
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                        <input
+                            type="url"
+                            value={imageUrlInput}
+                            onChange={(e) => setImageUrlInput(e.target.value)}
+                            placeholder="https://example.com/pizza.jpg"
+                            className={inputClass}
+                        />
+
+                        <button
+                            type="button"
+                            onClick={handleAddImageUrl}
+                            disabled={
+                                files.length + imageUrls.length >= MAX_IMAGES
+                            }
+                            className={`${btnPrimary} shrink-0`}
+                        >
+                            Add URL
+                        </button>
+                    </div>
+
+                    <p className="mt-2 text-xs text-stone-400">
+                        You can upload images or provide image URLs. Maximum 4 images in total.
+                    </p>
+                </div>
+
+                {/* Gallery Previews */}
+                {(previews.length > 0 || imageUrls.length > 0) && (
+                    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                         {previews.map((url, index) => (
                             <div
                                 key={url}
@@ -428,7 +501,7 @@ export default function MenuItemForm({
                             >
                                 <img
                                     src={url}
-                                    alt={`Preview ${index + 1}`}
+                                    alt={`Uploaded preview ${index + 1}`}
                                     className="h-full w-full object-cover"
                                 />
 
@@ -440,22 +513,60 @@ export default function MenuItemForm({
                                         )
                                     }
                                     className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
-                                    aria-label="Remove image"
+                                    aria-label="Remove uploaded image"
                                 >
                                     <X size={14} />
                                 </button>
+
+                                <span className="absolute bottom-1 left-1 rounded bg-black/60 px-2 py-1 text-[10px] text-white">
+                                    Gallery
+                                </span>
+                            </div>
+                        ))}
+
+                        {imageUrls.map((url, index) => (
+                            <div
+                                key={url}
+                                className="relative aspect-square overflow-hidden rounded-xl bg-stone-100"
+                            >
+                                <img
+                                    src={url}
+                                    alt={`URL preview ${index + 1}`}
+                                    className="h-full w-full object-cover"
+                                />
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setImageUrls((previous) =>
+                                            previous.filter((_, i) => i !== index)
+                                        )
+                                    }
+                                    className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
+                                    aria-label="Remove image URL"
+                                >
+                                    <X size={14} />
+                                </button>
+
+                                <span className="absolute bottom-1 left-1 rounded bg-black/60 px-2 py-1 text-[10px] text-white">
+                                    URL
+                                </span>
                             </div>
                         ))}
                     </div>
                 )}
 
-                {isEdit && files.length === 0 && initial?.images?.length ? (
+                {/* Existing Images */}
+                {isEdit &&
+                    files.length === 0 &&
+                    imageUrls.length === 0 &&
+                    initial?.images?.length ? (
                     <div className="mt-3">
                         <p className="mb-2 text-xs text-stone-400">
-                            Current images (upload new ones only if you want to replace all of them):
+                            Current images (adding new images will replace all existing images):
                         </p>
 
-                        <div className="grid grid-cols-4 gap-3">
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                             {initial.images.map((url) => (
                                 <img
                                     key={url}
