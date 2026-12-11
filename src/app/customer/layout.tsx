@@ -36,7 +36,7 @@ const navigation = [
     },
     {
         label: "My Cart",
-        href: "/cart",
+        href: "/customer/cart",
         icon: ShoppingCart,
     },
     {
