@@ -260,333 +260,444 @@ export default function PublicMenuPage() {
     };
 
 
+
+
     return (
-        <main className="min-h-screen bg-[#faf9f7]">
-            {/* Hero */}
-            <section className="relative overflow-hidden bg-[#171717] px-4 py-16 text-white sm:px-8 sm:py-20">
-                <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-rose-500/20 blur-3xl" />
-                <div className="absolute -bottom-32 left-1/4 h-72 w-72 rounded-full bg-orange-400/10 blur-3xl" />
+        <main className="relative min-h-screen overflow-hidden bg-[#f7f5f0] text-[#181715] selection:bg-rose-600 selection:text-white">
+            {/* Ambient Editorial Glows */}
+            <div className="pointer-events-none absolute -top-48 left-1/2 h-[520px] w-[960px] -translate-x-1/2 rounded-full bg-gradient-to-b from-rose-200/35 via-amber-100/25 to-transparent blur-3xl" />
+            <div className="pointer-events-none absolute top-[38%] -right-40 h-[420px] w-[420px] rounded-full bg-rose-100/30 blur-3xl" />
 
-                <div className="relative mx-auto max-w-7xl">
-                    <span className="text-sm font-semibold uppercase tracking-[0.2em] text-rose-400">
-                        Discover Your Taste
-                    </span>
+            <div className="relative mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
 
-                    <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-                        Explore Our{" "}
-                        <span className="text-rose-400">Menu</span>
-                    </h1>
+                {/* Collection Intro */}
+                <section id="pizza-collection" className="mb-12">
+                    <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+                        <div className="max-w-2xl">
+                            <div className="mb-5 inline-flex items-center gap-3 rounded-full border border-rose-200/70 bg-white/80 px-4 py-1.5 shadow-[0_2px_10px_rgba(225,29,72,0.06)] backdrop-blur-sm">
+                                <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+                                <span className="text-[10px] font-black uppercase tracking-[0.26em] text-rose-600">
+                                    Made for your cravings
+                                </span>
+                            </div>
 
-                    <p className="mt-4 max-w-xl text-sm leading-7 text-gray-300 sm:text-base">
-                        Discover delicious pizzas from local vendors.
-                        Find your favorite flavors and order something
-                        special today.
-                    </p>
-                </div>
-            </section>
+                            <h2 className="text-4xl font-black tracking-[-0.045em] text-[#181715] sm:text-6xl sm:leading-[1.03]">
+                                The Pizza
+                                <span className="font-serif font-medium italic text-rose-600">
+                                    {" "}Collection.
+                                </span>
+                            </h2>
 
-            <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
-                {/* Search and Filters */}
-                <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+                            <p className="mt-5 max-w-lg text-[15px] leading-7 text-stone-500">
+                                Explore handpicked flavors, discover something new,
+                                and find the pizza that makes your day.
+                            </p>
+                        </div>
+
+                        <Link
+                            href="/customer/favorites"
+                            className="group relative inline-flex w-fit items-center gap-3.5 overflow-hidden rounded-full border border-stone-200/90 bg-white/95 px-6 py-3.5 text-sm font-bold text-stone-800 shadow-[0_8px_25px_rgba(24,23,21,0.05)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-rose-300 hover:text-rose-600 hover:shadow-[0_14px_30px_rgba(225,29,72,0.12)]"
+                        >
+                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-rose-50 text-rose-500 transition-colors duration-300 group-hover:bg-rose-600 group-hover:text-white">
+                                <Heart className="h-3.5 w-3.5 transition-transform duration-300 group-hover:scale-110" />
+                            </span>
+                            <span>My Favorites</span>
+                            <span className="text-stone-400 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-rose-600">
+                                →
+                            </span>
+                        </Link>
+                    </div>
+
+                    <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-y border-stone-200/80 py-4">
+                        <p className="text-xs font-medium tracking-wide text-stone-500">
+                            Showing{" "}
+                            <span className="mx-0.5 inline-flex items-center rounded-md bg-stone-900 px-2 py-0.5 text-[11px] font-black text-white">
+                                {totalItems}
+                            </span>{" "}
+                            delicious creations
+                        </p>
+
+                        <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-700">
+                            <span className="relative flex h-2 w-2">
+                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                            </span>
+                            Freshly listed
+                        </span>
+                    </div>
+                </section>
+
+                {/* SEARCH & FILTERS */}
+                <section className="relative mb-14 overflow-hidden rounded-[30px] border border-white/90 bg-white/90 p-6 shadow-[0_20px_60px_-15px_rgba(24,23,21,0.07)] ring-1 ring-stone-900/[0.04] backdrop-blur-xl sm:p-8">
+
+                    <div className="mb-6 flex items-center justify-between border-b border-stone-100 pb-5">
+                        <div>
+                            <h3 className="text-base font-black tracking-tight text-stone-900">
+                                Find your perfect pizza
+                            </h3>
+                            <p className="mt-1 text-xs text-stone-400">
+                                Search, filter and discover.
+                            </p>
+                        </div>
+
+                        <div className="hidden h-11 w-11 items-center justify-center rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 to-amber-50/60 text-rose-600 shadow-inner sm:flex">
+                            <Search className="h-5 w-5" />
+                        </div>
+                    </div>
+
+                    {/* Search Input */}
                     <form
                         onSubmit={handleSearch}
-                        className="flex flex-col gap-3 lg:flex-row"
+                        className="flex flex-col gap-3.5 md:flex-row"
                     >
-                        <div className="relative flex-1">
-                            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                        <div className="group relative flex-1">
+                            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400 transition-colors duration-200 group-focus-within:text-rose-600" />
 
                             <input
                                 type="search"
                                 value={search}
-                                onChange={(event) =>
-                                    setSearch(event.target.value)
-                                }
-                                placeholder="Search pizzas by name..."
-                                className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pl-12 pr-4 text-sm text-gray-800 outline-none transition focus:border-rose-400 focus:bg-white"
+                                onChange={(event) => setSearch(event.target.value)}
+                                placeholder="What are you craving today?"
+                                className="w-full rounded-2xl border border-stone-200/90 bg-[#faf9f6] py-4 pl-12 pr-4 text-sm font-medium text-stone-800 outline-none transition-all duration-200 placeholder:text-stone-400 hover:border-stone-300 focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-500/10"
                             />
                         </div>
 
                         <button
                             type="submit"
-                            className="rounded-xl bg-rose-500 px-7 py-3 text-sm font-semibold text-white transition hover:bg-rose-600"
+                            className="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-[#181715] px-9 py-4 text-sm font-bold tracking-wide text-white shadow-[0_10px_25px_-5px_rgba(24,23,21,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-rose-600 hover:shadow-[0_14px_30px_-5px_rgba(225,29,72,0.4)] active:translate-y-0"
                         >
-                            Search
+                            Search Menu
                         </button>
                     </form>
 
-                    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        <select
-                            value={category}
-                            onChange={(event) => {
-                                setCategory(event.target.value);
-                                setPage(1);
-                            }}
-                            className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700 outline-none focus:border-rose-400"
-                        >
-                            <option value="All">All Categories</option>
+                    {/* Category Selection */}
+                    <div className="mt-7">
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <label className="text-[10px] font-black uppercase tracking-[0.2em] text-stone-400">
+                                Choose a Category
+                            </label>
 
-                            {categories.map((item) => (
-                                <option key={item} value={item}>
-                                    {item}
-                                </option>
-                            ))}
-                        </select>
-
-                        <div className="relative">
-                            <MapPin className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-
-                            <input
-                                type="text"
-                                value={location}
-                                onChange={(event) => {
-                                    setLocation(event.target.value);
-                                    setPage(1);
-                                }}
-                                placeholder="Filter by location..."
-                                className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-11 pr-4 text-sm outline-none focus:border-rose-400"
-                            />
+                            <span className="text-[10px] font-semibold text-stone-400">
+                                Select one category
+                            </span>
                         </div>
 
-                        <select
-                            value={sort}
-                            onChange={(event) => {
-                                setSort(event.target.value);
-                                setPage(1);
-                            }}
-                            className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700 outline-none focus:border-rose-400"
-                        >
-                            <option value="newest">Newest First</option>
-                            <option value="oldest">Oldest First</option>
-                            <option value="price_asc">Price: Low to High</option>
-                            <option value="price_desc">Price: High to Low</option>
-                        </select>
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                            {["All", ...categories].map((item, index) => {
+                                const isSelected = category === item;
+
+                                return (
+                                    <button
+                                        key={item}
+                                        type="button"
+                                        onClick={() => {
+                                            setCategory(item);
+                                            setPage(1);
+                                        }}
+                                        aria-pressed={isSelected}
+                                        className={`group flex w-full items-center justify-between rounded-xl border px-4 py-3.5 text-left transition-all duration-200 ${isSelected
+                                            ? "border-rose-300 bg-rose-50 text-rose-700 shadow-sm"
+                                            : "border-stone-200 bg-[#faf9f6] text-stone-600 hover:border-rose-200 hover:bg-white"
+                                            }`}
+                                    >
+                                        <span className="flex items-center gap-3">
+                                            <span
+                                                className={`flex h-5 w-5 items-center justify-center rounded-full border ${isSelected
+                                                    ? "border-rose-500 bg-rose-500"
+                                                    : "border-stone-300 bg-white"
+                                                    }`}
+                                            >
+                                                {isSelected && (
+                                                    <span className="h-2 w-2 rounded-full bg-white" />
+                                                )}
+                                            </span>
+
+                                            <span className="text-sm font-bold">
+                                                {item === "All"
+                                                    ? "All Categories"
+                                                    : item}
+                                            </span>
+                                        </span>
+
+                                        <span
+                                            className={`text-xs ${isSelected
+                                                ? "font-black text-rose-500"
+                                                : "text-stone-300"
+                                                }`}
+                                        >
+                                            {String(index + 1).padStart(2, "0")}
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
 
-                    <div className="mt-4 flex justify-end">
+                    {/* Location and Sorting */}
+                    <div className="mt-6 grid grid-cols-1 gap-4 border-t border-stone-100 pt-6 sm:grid-cols-2">
+                        <div>
+                            <label className="mb-2 block text-[10px] font-black uppercase tracking-[0.2em] text-stone-400">
+                                Location
+                            </label>
+
+                            <div className="group relative">
+                                <MapPin className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400 transition-colors group-focus-within:text-rose-500" />
+
+                                <input
+                                    type="text"
+                                    value={location}
+                                    onChange={(event) => {
+                                        setLocation(event.target.value);
+                                        setPage(1);
+                                    }}
+                                    placeholder="Enter a location"
+                                    className="w-full rounded-2xl border border-stone-200/90 bg-[#faf9f6] py-3.5 pl-11 pr-4 text-sm font-medium text-stone-700 outline-none transition-all placeholder:text-stone-400 focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-500/10"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="mb-2 block text-[10px] font-black uppercase tracking-[0.2em] text-stone-400">
+                                Sort By
+                            </label>
+
+                            <select
+                                value={sort}
+                                onChange={(event) => {
+                                    setSort(event.target.value);
+                                    setPage(1);
+                                }}
+                                className="w-full rounded-2xl border border-stone-200/90 bg-[#faf9f6] px-4 py-3.5 text-sm font-semibold text-stone-700 outline-none transition-all focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-500/10"
+                            >
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                                <option value="price_asc">Price: Low to High</option>
+                                <option value="price_desc">Price: High to Low</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {/* Reset Filters */}
+                    <div className="mt-6 flex justify-end border-t border-stone-100 pt-4">
                         <button
                             type="button"
                             onClick={clearFilters}
-                            className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-rose-600"
+                            className="group inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold text-stone-400 transition-all duration-200 hover:bg-rose-50 hover:text-rose-600"
                         >
-                            <X className="h-4 w-4" />
-                            Clear Filters
+                            <X className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-90" />
+                            Reset all filters
                         </button>
                     </div>
                 </section>
 
-                {/* Menu Heading */}
-                <div className="mb-6 mt-10 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                    <div>
-                        <h2 className="text-2xl font-bold text-gray-900">
-                            Our Pizzas
-                        </h2>
-
-                        <p className="mt-1 text-sm text-gray-500">
-                            {totalItems} delicious items available
+                {/* MENU GRID */}
+                {loading ? (
+                    <div className="flex min-h-96 flex-col items-center justify-center rounded-[32px] border border-stone-200/70 bg-white/70 backdrop-blur-sm">
+                        <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-100 bg-rose-50 shadow-sm">
+                            <Loader2 className="h-8 w-8 animate-spin text-rose-600" />
+                        </div>
+                        <p className="mt-5 text-base font-black tracking-tight text-stone-900">
+                            Preparing something delicious...
+                        </p>
+                        <p className="mt-1.5 text-xs text-stone-400">
+                            Discovering the best pizzas for you.
                         </p>
                     </div>
-
-                    <Link
-                        href="/customer/favorites"
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-rose-600 hover:text-rose-700"
-                    >
-                        <Heart className="h-4 w-4" />
-                        My Favorites
-                    </Link>
-                </div>
-
-                {/* Loading */}
-                {loading ? (
-                    <div className="flex min-h-72 items-center justify-center">
-                        <div className="flex flex-col items-center gap-3">
-                            <Loader2 className="h-9 w-9 animate-spin text-rose-500" />
-                            <p className="text-sm text-gray-500">
-                                Finding delicious pizzas...
-                            </p>
-                        </div>
-                    </div>
                 ) : menuItems.length === 0 ? (
-                    /* Empty State */
-                    <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-5 py-16 text-center">
-                        <ShoppingBag className="mx-auto h-12 w-12 text-gray-300" />
+                    <div className="rounded-[32px] border border-dashed border-stone-300 bg-white/90 px-6 py-24 text-center shadow-[0_12px_40px_rgba(0,0,0,0.03)]">
+                        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-rose-100 bg-gradient-to-br from-rose-50 to-amber-50">
+                            <ShoppingBag className="h-9 w-9 text-rose-500" />
+                        </div>
 
-                        <h3 className="mt-4 text-xl font-bold text-gray-900">
-                            No Pizzas Found
+                        <h3 className="mt-6 text-2xl font-black tracking-tight text-stone-900">
+                            Nothing on the menu yet.
                         </h3>
 
-                        <p className="mt-2 text-sm text-gray-500">
-                            Try changing your search or filters.
+                        <p className="mx-auto mt-3 max-w-sm text-sm leading-7 text-stone-500">
+                            We couldn't find any pizzas matching your search.
+                            Try adjusting your filters to discover more.
                         </p>
 
                         <button
+                            type="button"
                             onClick={clearFilters}
-                            className="mt-5 rounded-xl bg-rose-500 px-5 py-3 text-sm font-semibold text-white hover:bg-rose-600"
+                            className="mt-8 rounded-full bg-[#181715] px-8 py-3.5 text-sm font-bold text-white shadow-lg shadow-stone-900/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-rose-600 hover:shadow-rose-600/25"
                         >
-                            Clear Filters
+                            Explore All Pizzas
                         </button>
                     </div>
                 ) : (
-                    /* Menu Grid */
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {menuItems.map((item) => {
                             const isFavorite = favoriteIds.includes(item._id);
 
                             return (
                                 <article
                                     key={item._id}
-                                    className="group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                                    className="group relative flex flex-col overflow-hidden rounded-[28px] border border-stone-200/80 bg-white p-2.5 shadow-[0_10px_30px_-10px_rgba(24,23,21,0.06)] transition-all duration-500 hover:-translate-y-2 hover:border-rose-200/80 hover:shadow-[0_28px_65px_-12px_rgba(24,23,21,0.14)]"
                                 >
                                     {/* Image */}
-                                    <div className="relative h-56 overflow-hidden bg-gray-100">
+                                    <div className="relative aspect-[1.12/1] overflow-hidden rounded-[21px] bg-[#ece9e2]">
                                         {item.images?.[0] ? (
                                             <img
                                                 src={item.images[0]}
                                                 alt={item.itemName}
-                                                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                                loading="lazy"
+                                                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
                                             />
                                         ) : (
-                                            <div className="flex h-full items-center justify-center">
-                                                <ShoppingBag className="h-12 w-12 text-gray-300" />
+                                            <div className="flex h-full items-center justify-center bg-gradient-to-br from-stone-100 to-stone-200/70">
+                                                <ShoppingBag className="h-12 w-12 text-stone-300" />
                                             </div>
                                         )}
 
-                                        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-gray-700 shadow">
+                                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-black/15 opacity-80 transition-opacity duration-500 group-hover:opacity-90" />
+
+                                        <span className="absolute left-3.5 top-3.5 rounded-full border border-white/40 bg-white/90 px-3.5 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-stone-900 shadow-md backdrop-blur-md">
                                             {item.category}
                                         </span>
 
+                                        {/* Favorite */}
                                         <button
                                             type="button"
-                                            onClick={() =>
-                                                handleFavorite(item._id)
-                                            }
-                                            disabled={
-                                                favoriteLoadingId === item._id
-                                            }
+                                            onClick={() => handleFavorite(item._id)}
+                                            disabled={favoriteLoadingId === item._id}
                                             aria-label={
                                                 isFavorite
                                                     ? "Remove from favorites"
                                                     : "Add to favorites"
                                             }
-                                            className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md transition hover:scale-110 disabled:opacity-60"
+                                            className={`absolute right-3.5 top-3.5 flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-300 hover:scale-110 disabled:opacity-60 ${isFavorite
+                                                ? "border-rose-200 bg-white text-rose-500 shadow-[0_8px_20px_rgba(225,29,72,0.28)]"
+                                                : "border-white/40 bg-white/90 text-stone-700 shadow-md hover:bg-white hover:text-rose-500"
+                                                }`}
                                         >
                                             {favoriteLoadingId === item._id ? (
-                                                <Loader2 className="h-5 w-5 animate-spin text-rose-500" />
+                                                <Loader2 className="h-4 w-4 animate-spin text-rose-500" />
                                             ) : (
                                                 <Heart
-                                                    className={`h-5 w-5 transition ${isFavorite
-                                                        ? "fill-rose-500 text-rose-500"
-                                                        : "text-gray-500 hover:text-rose-500"
+                                                    className={`h-[18px] w-[18px] transition-transform duration-300 ${isFavorite
+                                                        ? "scale-105 fill-rose-500 text-rose-500"
+                                                        : ""
                                                         }`}
                                                 />
                                             )}
                                         </button>
-                                    </div>
-
-                                    {/* Details */}
-                                    <div className="space-y-4 p-5">
-                                        <div>
-                                            <h3 className="line-clamp-1 text-lg font-bold text-gray-900">
-                                                {item.itemName}
-                                            </h3>
-
-                                            <p className="mt-1 line-clamp-2 min-h-10 text-sm leading-5 text-gray-500">
-                                                {item.description}
-                                            </p>
-                                        </div>
 
                                         {/* Rating */}
-                                        <div className="flex items-center gap-2">
-                                            <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-
-                                            <span className="text-sm font-semibold text-gray-800">
+                                        <div className="absolute bottom-3.5 left-3.5 flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141413]/80 px-3 py-1.5 text-white shadow-lg backdrop-blur-md">
+                                            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                                            <span className="text-xs font-extrabold tracking-tight">
                                                 {item.rating?.average?.toFixed(1) || "0.0"}
                                             </span>
-
-                                            <span className="text-xs text-gray-400">
-                                                ({item.rating?.count || 0} reviews)
+                                            <span className="text-[10px] font-medium text-white/60">
+                                                ({item.rating?.count || 0})
                                             </span>
                                         </div>
+                                    </div>
 
-                                        {/* Vendor */}
-                                        <div className="flex items-center gap-2">
-                                            {item.vendor?.image ? (
-                                                <img
-                                                    src={item.vendor.image}
-                                                    alt={item.vendor.name}
-                                                    className="h-8 w-8 rounded-full object-cover"
-                                                />
-                                            ) : (
-                                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-rose-50 text-xs font-bold text-rose-500">
-                                                    {item.vendor?.name?.charAt(0) || "P"}
-                                                </div>
-                                            )}
+                                    {/* Card Details */}
+                                    <div className="flex flex-1 flex-col px-3.5 pb-3 pt-4">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400">
+                                                {item.rating?.count || 0} reviews
+                                            </p>
 
-                                            <div className="min-w-0">
-                                                <p className="truncate text-xs font-semibold text-gray-700">
-                                                    {item.vendor?.businessName ||
-                                                        item.vendor?.name ||
-                                                        "PizzaHub Vendor"}
-                                                </p>
-
-                                                <p className="flex items-center gap-1 truncate text-xs text-gray-400">
-                                                    <MapPin className="h-3 w-3 shrink-0" />
-                                                    {item.location}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        {/* Price */}
-                                        <div className="flex items-center justify-between border-t border-gray-100 pt-4">
-                                            <span className="text-xl font-bold text-rose-600">
-                                                {formatPrice(item.price)}
-                                            </span>
-
-                                            <span className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">
+                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                                                 Available
                                             </span>
                                         </div>
+
+                                        <div className="mt-2.5 min-h-[52px]">
+                                            <h3 className="line-clamp-2 text-[18px] font-black leading-[1.3] tracking-[-0.02em] text-[#1c1b19] transition-colors duration-300 group-hover:text-rose-600">
+                                                {item.itemName}
+                                            </h3>
+                                        </div>
+
+                                        {/* Price */}
+                                        <div className="mt-4 flex items-end justify-between rounded-2xl border border-stone-100 bg-[#faf9f6] px-3.5 py-3 transition-colors duration-300 group-hover:border-rose-100/80 group-hover:bg-rose-50/30">
+                                            <div>
+                                                <p className="text-[9px] font-black uppercase tracking-[0.2em] text-stone-400">
+                                                    Price
+                                                </p>
+                                                <p className="mt-0.5 text-[22px] font-black leading-none tracking-tight text-[#181715]">
+                                                    {formatPrice(item.price)}
+                                                </p>
+                                            </div>
+
+                                            <span className="rounded-full bg-white px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-rose-600 shadow-xs ring-1 ring-rose-100">
+                                                Fresh taste
+                                            </span>
+                                        </div>
+
+                                        {/* Actions */}
+                                        <div className="mt-4 grid grid-cols-[0.82fr_1.18fr] gap-2.5 pt-1">
+                                            <Link
+                                                href={`/menu/${item._id}`}
+                                                className="flex items-center justify-center rounded-xl border border-stone-200 bg-white px-2.5 py-3.5 text-xs font-extrabold text-stone-700 transition-all duration-300 hover:border-stone-900 hover:bg-stone-900 hover:text-white"
+                                            >
+                                                Details
+                                            </Link>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => handleAddToCart(item)}
+                                                className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 px-3 py-3.5 text-xs font-extrabold text-white shadow-[0_10px_22px_-6px_rgba(225,29,72,0.45)] transition-all duration-300 hover:from-rose-700 hover:to-rose-600 hover:shadow-[0_14px_26px_-6px_rgba(225,29,72,0.55)] active:scale-[0.98]"
+                                            >
+                                                <ShoppingCart className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-6" />
+                                                Add to Cart
+                                            </button>
+                                        </div>
                                     </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleAddToCart(item)}
-                                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-orange-600"
-                                    >
-                                        <ShoppingCart size={18} />
-                                        Add to Cart
-                                    </button>
                                 </article>
                             );
                         })}
                     </div>
                 )}
 
-                {/* Pagination */}
+                {/* PAGINATION */}
                 {!loading && menuItems.length > 0 && totalPages > 1 && (
-                    <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-                        <button
-                            onClick={() => setPage((previous) => previous - 1)}
-                            disabled={page <= 1}
-                            className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            <ChevronLeft className="h-4 w-4" />
-                            Previous
-                        </button>
+                    <div className="mt-16 flex flex-col items-center justify-between gap-5 rounded-3xl border border-stone-200/80 bg-white/80 px-6 py-5 shadow-xs backdrop-blur-md sm:flex-row">
+                        <p className="text-xs font-medium text-stone-500">
+                            Page{" "}
+                            <span className="font-black text-stone-900">{page}</span>{" "}
+                            of{" "}
+                            <span className="font-black text-stone-900">
+                                {totalPages}
+                            </span>
+                        </p>
 
-                        <span className="text-sm font-medium text-gray-600">
-                            Page {page} of {totalPages}
-                        </span>
+                        <div className="flex items-center gap-2.5">
+                            <button
+                                type="button"
+                                onClick={() => setPage((previous) => previous - 1)}
+                                disabled={page <= 1}
+                                className="flex items-center gap-2 rounded-full border border-stone-200 bg-white px-5 py-2.5 text-xs font-bold text-stone-700 transition-all duration-200 hover:border-rose-300 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                                <ChevronLeft className="h-4 w-4" />
+                                Previous
+                            </button>
 
-                        <button
-                            onClick={() => setPage((previous) => previous + 1)}
-                            disabled={page >= totalPages}
-                            className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            Next
-                            <ChevronRight className="h-4 w-4" />
-                        </button>
+                            <span className="flex h-10 min-w-10 items-center justify-center rounded-full bg-[#181715] px-3.5 text-xs font-black text-white shadow-sm">
+                                {page}
+                            </span>
+
+                            <button
+                                type="button"
+                                onClick={() => setPage((previous) => previous + 1)}
+                                disabled={page >= totalPages}
+                                className="flex items-center gap-2 rounded-full border border-stone-200 bg-white px-5 py-2.5 text-xs font-bold text-stone-700 transition-all duration-200 hover:border-rose-300 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                                Next
+                                <ChevronRight className="h-4 w-4" />
+                            </button>
+                        </div>
                     </div>
                 )}
             </div>
         </main>
     );
+
+
 }

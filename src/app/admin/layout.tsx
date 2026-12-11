@@ -11,6 +11,7 @@ import {
     LogOut,
     Menu,
     Pizza,
+    Settings,
     ShieldCheck,
     Users,
     X,
@@ -24,6 +25,7 @@ const NAV = [
     { label: "Manage Users", href: "/admin/users", icon: Users },
     { label: "Manage Menu Items", href: "/admin/menu-items", icon: Pizza },
     { label: "Transactions", href: "/admin/transactions", icon: CreditCard },
+    { label: "Profile Settings", href: "/admin/settings", icon: Settings },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

@@ -1,69 +1,41 @@
-
 import type { NavLink, Role } from "@/types/auth";
 
-// 
 export const DASHBOARD_PATH: Record<Role, string> = {
     customer: "/customer/dashboard",
     vendor: "/vendor/dashboard",
     admin: "/admin/dashboard",
 };
 
-// 
 export const PROFILE_PATH: Record<Role, string> = {
-    customer: "/dashboard/customer/profile",
-    vendor: "/dashboard/vendor/profile",
-    admin: "/dashboard/admin/profile",
+    customer: "/customer/settings",
+    vendor: "/vendor/settings",
+    admin: "/admin/settings",
 };
 
-// Navbar-এর navigation links
 export const NAV_LINKS: NavLink[] = [
-    {
-        label: "Home",
-        href: "/",
-    },
-    {
-        label: "Browse Menu",
-        href: "/menu",
-    },
-    {
-        label: "Categories",
-        href: "/#categories",
-    },
-    {
-        label: "How It Works",
-        href: "/#how-it-works",
-    },
-    {
-        label: "My Orders",
-        href: "/dashboard/customer/orders",
-        roles: ["customer"],
-    },
-    {
-        label: "My Menu Items",
-        href: "/dashboard/vendor/menu-items",
-        roles: ["vendor"],
-    },
-    {
-        label: "Manage Users",
-        href: "/dashboard/admin/users",
-        roles: ["admin"],
-    },
+    { label: "Home", href: "/" },
+    { label: "Browse Menu", href: "/menu" },
+
+    // Customer
+    { label: "My Orders", href: "/customer/orders", roles: ["customer"] },
+    { label: "Favorites", href: "/customer/favorites", roles: ["customer"] },
+
+    // Vendor
+    { label: "My Menu Items", href: "/vendor/menu", roles: ["vendor"] },
+    { label: "Customer Orders", href: "/vendor/orders", roles: ["vendor"] },
+
+    // Admin
+    { label: "Manage Users", href: "/admin/users", roles: ["admin"] },
+    { label: "Manage Menu", href: "/admin/menu-items", roles: ["admin"] },
 ];
 
-// Valid role 
 export function isValidRole(role: unknown): role is Role {
-    return (
-        role === "customer" ||
-        role === "vendor" ||
-        role === "admin"
-    );
+    return role === "customer" || role === "vendor" || role === "admin";
 }
-
 
 export function getVisibleLinks(role?: Role): NavLink[] {
     return NAV_LINKS.filter((link) => {
         if (!link.roles) return true;
-
         return role ? link.roles.includes(role) : false;
     });
 }

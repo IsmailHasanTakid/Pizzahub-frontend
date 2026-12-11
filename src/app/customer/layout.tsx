@@ -50,12 +50,7 @@ const navigation = [
         icon: MapPin,
     },
     {
-        label: "My Profile",
-        href: "/customer/profile",
-        icon: User,
-    },
-    {
-        label: "Settings",
+        label: "Profile Settings",
         href: "/customer/settings",
         icon: Settings,
     },

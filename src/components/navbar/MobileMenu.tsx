@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -125,7 +124,7 @@ export function MobileMenu({
                             onClick={closeMenu}
                             className="rounded-xl bg-red-700 px-4 py-3 text-center text-sm font-semibold text-white shadow transition hover:bg-red-800"
                         >
-                            Get Started
+                            Sign Up
                         </Link>
                     </div>
                 )}

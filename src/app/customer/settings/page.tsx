@@ -1,26 +1,45 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import {
-    Settings,
-    ShieldCheck,
-    Bell,
     User,
+    Mail,
+    Camera,
+    Save,
+    Loader2,
+    ShieldCheck,
+    Settings,
     Eye,
     EyeOff,
-    ChevronRight,
 } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
-import { useState, useEffect } from "react";
-import Link from "next/link";
 import { toast } from "react-toastify";
+import { authClient } from "@/lib/auth-client";
+import { apiFetch } from "@/lib/api";
+
+interface CustomerProfile {
+    name: string;
+    email: string;
+    image?: string | null;
+    role: string;
+}
 
 export default function CustomerSettingsPage() {
-    const [settingsLoaded, setSettingsLoaded] = useState(false);
-    const [orderNotifications, setOrderNotifications] = useState(true);
-    const [promotionNotifications, setPromotionNotifications] = useState(false);
+    // Profile states
+    const [profile, setProfile] = useState<CustomerProfile | null>(null);
+    const [name, setName] = useState("");
+    const [image, setImage] = useState("");
 
-    // Password form states
+    // Profile loading states
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [uploading, setUploading] = useState(false);
+
+    // Profile image states
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [previewImage, setPreviewImage] = useState("");
+
+    // Password states
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -31,36 +50,152 @@ export default function CustomerSettingsPage() {
     const [showNewPassword, setShowNewPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-    // Load saved preferences
+    // Fetch customer profile
     useEffect(() => {
-        const savedSettings = localStorage.getItem("customer-notifications");
-
-        if (savedSettings) {
+        const fetchProfile = async () => {
             try {
-                const settings = JSON.parse(savedSettings);
+                const result = await apiFetch<{
+                    data: CustomerProfile;
+                }>("/api/profile/me");
 
-                setOrderNotifications(settings.orderNotifications ?? true);
-                setPromotionNotifications(settings.promotionNotifications ?? false);
-            } catch {
-                localStorage.removeItem("customer-notifications");
+                setProfile(result.data);
+                setName(result.data.name || "");
+                setImage(result.data.image || "");
+            } catch (error) {
+                toast.error(
+                    error instanceof Error
+                        ? error.message
+                        : "Failed to load profile."
+                );
+            } finally {
+                setLoading(false);
             }
-        }
+        };
 
-        setSettingsLoaded(true);
+        fetchProfile();
     }, []);
 
-    // Save preferences
+    // Generate image preview
     useEffect(() => {
-        if (!settingsLoaded) return;
+        if (!selectedFile) {
+            setPreviewImage("");
+            return;
+        }
 
-        localStorage.setItem(
-            "customer-notifications",
-            JSON.stringify({
-                orderNotifications,
-                promotionNotifications,
-            })
-        );
-    }, [orderNotifications, promotionNotifications, settingsLoaded]);
+        const imageUrl = URL.createObjectURL(selectedFile);
+        setPreviewImage(imageUrl);
+
+        return () => URL.revokeObjectURL(imageUrl);
+    }, [selectedFile]);
+
+    // Select profile image
+    const handleImageChange = (
+        e: React.ChangeEvent<HTMLInputElement>
+    ) => {
+        const file = e.target.files?.[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            toast.error("Only JPG, PNG and WEBP images are allowed.");
+            e.target.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            toast.error("Image size cannot exceed 5MB.");
+            e.target.value = "";
+            return;
+        }
+
+        setSelectedFile(file);
+    };
+
+    // Upload profile image
+    const handleImageUpload = async () => {
+        if (!selectedFile) {
+            toast.error("Please select an image first.");
+            return;
+        }
+
+        try {
+            setUploading(true);
+
+            const formData = new FormData();
+            formData.append("image", selectedFile);
+
+            const result = await apiFetch<{
+                data: { image: string };
+            }>("/api/profile/image", {
+                method: "PATCH",
+                body: formData,
+            });
+
+            setImage(result.data.image);
+
+            setProfile((prev) =>
+                prev
+                    ? { ...prev, image: result.data.image }
+                    : prev
+            );
+
+            setSelectedFile(null);
+
+            toast.success("Profile image updated successfully.");
+        } catch (error) {
+            toast.error(
+                error instanceof Error
+                    ? error.message
+                    : "Failed to upload profile image."
+            );
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    // Update customer profile
+    const handleUpdateProfile = async (
+        e: React.FormEvent<HTMLFormElement>
+    ) => {
+        e.preventDefault();
+
+        if (name.trim().length < 2 || name.trim().length > 60) {
+            toast.error("Name must be between 2 and 60 characters.");
+            return;
+        }
+
+        try {
+            setSaving(true);
+
+            const result = await apiFetch<{
+                data: CustomerProfile;
+            }>("/api/profile/me", {
+                method: "PATCH",
+                body: {
+                    name: name.trim(),
+                },
+            });
+
+            setProfile(result.data);
+            setName(result.data.name || "");
+
+            toast.success("Profile updated successfully.");
+        } catch (error) {
+            toast.error(
+                error instanceof Error
+                    ? error.message
+                    : "Failed to update profile."
+            );
+        } finally {
+            setSaving(false);
+        }
+    };
 
     // Change customer password
     const handleChangePassword = async () => {
@@ -109,6 +244,29 @@ export default function CustomerSettingsPage() {
         }
     };
 
+    // Loading state
+    if (loading) {
+        return (
+            <div className="flex min-h-[60vh] items-center justify-center">
+                <Loader2
+                    className="animate-spin text-orange-500"
+                    size={32}
+                />
+            </div>
+        );
+    }
+
+    // Error state
+    if (!profile) {
+        return (
+            <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
+                <p className="font-medium text-red-600">
+                    Unable to load your profile.
+                </p>
+            </div>
+        );
+    }
+
     return (
         <div className="mx-auto max-w-4xl space-y-8">
 
@@ -119,120 +277,218 @@ export default function CustomerSettingsPage() {
                 </h1>
 
                 <p className="mt-2 text-sm text-gray-500">
-                    Manage your account preferences and security.
+                    Manage your personal information and account security.
                 </p>
             </div>
 
-            {/* Account Settings */}
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+            {/* Profile Settings */}
+            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
 
-                <div className="mb-6 flex items-center gap-3">
-                    <Settings className="text-orange-500" size={22} />
+                {/* Profile Header */}
+                <div className="bg-gradient-to-r from-orange-500 to-red-500 px-6 py-8">
+                    <div className="flex flex-col items-center gap-4 sm:flex-row">
 
-                    <h2 className="text-lg font-bold text-gray-900">
-                        Account Settings
-                    </h2>
+                        <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-orange-100">
+                            {previewImage || image ? (
+                                <img
+                                    src={previewImage || image}
+                                    alt="Profile"
+                                    className="h-full w-full object-cover"
+                                />
+                            ) : (
+                                <User
+                                    size={40}
+                                    className="text-orange-500"
+                                />
+                            )}
+                        </div>
+
+                        <div className="text-center sm:text-left">
+                            <h2 className="text-xl font-bold text-white">
+                                {profile.name}
+                            </h2>
+
+                            <p className="mt-1 text-sm text-orange-100">
+                                Customer Account
+                            </p>
+                        </div>
+                    </div>
                 </div>
 
-                <div className="space-y-5">
+                {/* Profile Form */}
+                <form
+                    onSubmit={handleUpdateProfile}
+                    className="space-y-6 p-6 sm:p-8"
+                >
+                    <div className="flex items-center gap-2">
+                        <Settings size={20} className="text-orange-500" />
 
-                    {/* Profile */}
-                    <Link
-                        href="/customer/profile"
-                        className="flex items-center justify-between rounded-xl border border-gray-200 p-4 transition hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
-                    >
-                        <div className="flex items-center gap-3">
-                            <User className="h-5 w-5" />
+                        <h3 className="text-lg font-bold text-gray-900">
+                            Personal Information
+                        </h3>
+                    </div>
 
-                            <div>
-                                <h3 className="font-medium">Personal Information</h3>
-                                <p className="text-sm text-gray-500">
-                                    Manage your profile information.
-                                </p>
-                            </div>
-                        </div>
-
-                        <ChevronRight className="h-5 w-5" />
-                    </Link>
-
-                    <div className="border-t border-gray-100" />
-
-                    {/* Notifications */}
+                    {/* Full Name */}
                     <div>
-                        <div className="flex items-center gap-4">
-                            <Bell className="text-gray-400" size={22} />
+                        <label className="mb-2 block text-sm font-semibold text-gray-700">
+                            Full Name
+                        </label>
 
-                            <div>
-                                <h3 className="font-semibold text-gray-800">
-                                    Notifications
-                                </h3>
+                        <input
+                            type="text"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            required
+                            minLength={2}
+                            maxLength={60}
+                            placeholder="Enter your full name"
+                            className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                        />
+                    </div>
 
-                                <p className="text-sm text-gray-500">
-                                    Manage your notification preferences.
-                                </p>
-                            </div>
+                    {/* Email */}
+                    <div>
+                        <label className="mb-2 block text-sm font-semibold text-gray-700">
+                            Email Address
+                        </label>
+
+                        <div className="relative">
+                            <Mail
+                                size={18}
+                                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                            />
+
+                            <input
+                                type="email"
+                                value={profile.email}
+                                readOnly
+                                className="w-full cursor-not-allowed rounded-xl border border-gray-200 bg-gray-50 py-3 pl-11 pr-4 text-gray-500 outline-none"
+                            />
                         </div>
 
-                        <div className="mt-5 space-y-4 pl-9">
+                        <p className="mt-1 text-xs text-gray-400">
+                            Email address cannot be changed here.
+                        </p>
+                    </div>
 
-                            {/* Order Notifications */}
-                            <div className="flex items-center justify-between gap-4">
-                                <div>
-                                    <p className="text-sm font-medium text-gray-800">
-                                        Order Updates
-                                    </p>
+                    {/* Profile Image Upload */}
+                    <div>
+                        <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-700">
+                            <Camera size={17} />
+                            Profile Picture
+                        </label>
 
-                                    <p className="text-xs text-gray-500">
-                                        Receive updates about your orders.
-                                    </p>
-                                </div>
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
 
-                                <input
-                                    type="checkbox"
-                                    checked={orderNotifications}
-                                    onChange={(e) =>
-                                        setOrderNotifications(e.target.checked)
-                                    }
-                                    className="h-5 w-5 accent-orange-500"
-                                />
-                            </div>
+                            <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={handleImageChange}
+                                className="hidden"
+                                id="profile-image"
+                                disabled={uploading}
+                            />
 
-                            {/* Promotion Notifications */}
-                            <div className="flex items-center justify-between gap-4">
-                                <div>
-                                    <p className="text-sm font-medium text-gray-800">
-                                        Promotions & Offers
-                                    </p>
+                            <label
+                                htmlFor="profile-image"
+                                className="cursor-pointer rounded-xl border border-gray-300 px-5 py-3 text-center text-sm font-semibold text-gray-700 transition hover:border-orange-500 hover:text-orange-500"
+                            >
+                                Choose Image
+                            </label>
 
-                                    <p className="text-xs text-gray-500">
-                                        Receive special offers and promotions.
-                                    </p>
-                                </div>
+                            <button
+                                type="button"
+                                onClick={handleImageUpload}
+                                disabled={!selectedFile || uploading}
+                                className="flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {uploading ? (
+                                    <>
+                                        <Loader2
+                                            size={17}
+                                            className="animate-spin"
+                                        />
+                                        Uploading...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Camera size={17} />
+                                        Upload Image
+                                    </>
+                                )}
+                            </button>
+                        </div>
 
-                                <input
-                                    type="checkbox"
-                                    checked={promotionNotifications}
-                                    onChange={(e) =>
-                                        setPromotionNotifications(e.target.checked)
-                                    }
-                                    className="h-5 w-5 accent-orange-500"
-                                />
-                            </div>
+                        <p className="mt-2 text-xs text-gray-400">
+                            JPG, PNG or WEBP. Maximum file size 5MB.
+                        </p>
 
+                        {selectedFile && (
+                            <p className="mt-2 text-sm text-gray-600">
+                                Selected: {selectedFile.name}
+                            </p>
+                        )}
+                    </div>
+
+                    {/* Account Role */}
+                    <div>
+                        <label className="mb-2 block text-sm font-semibold text-gray-700">
+                            Account Role
+                        </label>
+
+                        <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
+                            <ShieldCheck
+                                size={19}
+                                className="text-green-600"
+                            />
+
+                            <span className="text-sm font-semibold capitalize text-gray-700">
+                                {profile.role}
+                            </span>
+
+                            <span className="ml-auto text-xs text-gray-400">
+                                Protected
+                            </span>
                         </div>
                     </div>
 
-                </div>
+                    {/* Save Profile */}
+                    <div className="flex justify-end border-t border-gray-100 pt-5">
+                        <button
+                            type="submit"
+                            disabled={saving}
+                            className="flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {saving ? (
+                                <>
+                                    <Loader2
+                                        size={18}
+                                        className="animate-spin"
+                                    />
+                                    Saving...
+                                </>
+                            ) : (
+                                <>
+                                    <Save size={18} />
+                                    Save Changes
+                                </>
+                            )}
+                        </button>
+                    </div>
+                </form>
             </div>
 
             {/* Security Settings */}
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-900">
+            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
 
                 <div className="mb-6 flex items-center gap-3">
                     <ShieldCheck className="h-6 w-6 text-green-600" />
 
                     <div>
-                        <h2 className="text-lg font-semibold">Security</h2>
+                        <h2 className="text-lg font-semibold text-gray-900">
+                            Security
+                        </h2>
+
                         <p className="text-sm text-gray-500">
                             Manage your account password.
                         </p>
@@ -243,7 +499,7 @@ export default function CustomerSettingsPage() {
 
                     {/* Current Password */}
                     <div>
-                        <label className="mb-2 block text-sm font-medium">
+                        <label className="mb-2 block text-sm font-medium text-gray-700">
                             Current Password
                         </label>
 
@@ -253,7 +509,7 @@ export default function CustomerSettingsPage() {
                                 value={currentPassword}
                                 onChange={(e) => setCurrentPassword(e.target.value)}
                                 placeholder="Enter current password"
-                                className="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-3 pr-12 outline-none focus:border-orange-500 dark:border-gray-700"
+                                className="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-3 pr-12 outline-none focus:border-orange-500"
                             />
 
                             <button
@@ -262,14 +518,18 @@ export default function CustomerSettingsPage() {
                                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500"
                                 aria-label={showCurrentPassword ? "Hide current password" : "Show current password"}
                             >
-                                {showCurrentPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+                                {showCurrentPassword ? (
+                                    <Eye size={20} />
+                                ) : (
+                                    <EyeOff size={20} />
+                                )}
                             </button>
                         </div>
                     </div>
 
                     {/* New Password */}
                     <div>
-                        <label className="mb-2 block text-sm font-medium">
+                        <label className="mb-2 block text-sm font-medium text-gray-700">
                             New Password
                         </label>
 
@@ -279,7 +539,7 @@ export default function CustomerSettingsPage() {
                                 value={newPassword}
                                 onChange={(e) => setNewPassword(e.target.value)}
                                 placeholder="Enter new password"
-                                className="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-3 pr-12 outline-none focus:border-orange-500 dark:border-gray-700"
+                                className="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-3 pr-12 outline-none focus:border-orange-500"
                             />
 
                             <button
@@ -288,14 +548,18 @@ export default function CustomerSettingsPage() {
                                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500"
                                 aria-label={showNewPassword ? "Hide new password" : "Show new password"}
                             >
-                                {showNewPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+                                {showNewPassword ? (
+                                    <Eye size={20} />
+                                ) : (
+                                    <EyeOff size={20} />
+                                )}
                             </button>
                         </div>
                     </div>
 
                     {/* Confirm New Password */}
                     <div>
-                        <label className="mb-2 block text-sm font-medium">
+                        <label className="mb-2 block text-sm font-medium text-gray-700">
                             Confirm New Password
                         </label>
 
@@ -305,7 +569,7 @@ export default function CustomerSettingsPage() {
                                 value={confirmPassword}
                                 onChange={(e) => setConfirmPassword(e.target.value)}
                                 placeholder="Confirm new password"
-                                className="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-3 pr-12 outline-none focus:border-orange-500 dark:border-gray-700"
+                                className="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-3 pr-12 outline-none focus:border-orange-500"
                             />
 
                             <button
@@ -314,11 +578,16 @@ export default function CustomerSettingsPage() {
                                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500"
                                 aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
                             >
-                                {showConfirmPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+                                {showConfirmPassword ? (
+                                    <Eye size={20} />
+                                ) : (
+                                    <EyeOff size={20} />
+                                )}
                             </button>
                         </div>
                     </div>
 
+                    {/* Change Password */}
                     <button
                         type="button"
                         onClick={handleChangePassword}
@@ -327,10 +596,8 @@ export default function CustomerSettingsPage() {
                     >
                         {changingPassword ? "Updating..." : "Change Password"}
                     </button>
-
                 </div>
             </div>
-
         </div>
     );
 }
