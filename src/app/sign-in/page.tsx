@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { roleHome } from "@/lib/roleHome";
 import { useRouter } from "next/navigation";
 import {
     Eye,
@@ -57,27 +58,7 @@ export default function SignInPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
 
-    // Redirect user according to role
-    const redirectUser = async () => {
-        const { data, error } = await refetch();
 
-        if (error || !data?.user) {
-            toast.error("Unable to load your account.");
-            return;
-        }
-
-        const role = data.user.role;
-
-        if (role === "admin") {
-            router.push("/admin/dashboard");
-        } else if (role === "vendor") {
-            router.push("/vendor/dashboard");
-        } else {
-            router.push("/customer/dashboard");
-        }
-
-        router.refresh();
-    };
 
     // Email and Password Login
     const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -86,20 +67,21 @@ export default function SignInPage() {
         setLoading(true);
 
         try {
-            const { error } = await signIn.email({
-                email,
-                password,
-                callbackURL: "/",
-            });
+
+            const { data, error } = await signIn.email({ email, password });
 
             if (error) {
                 toast.error(error.message || "Invalid email or password.");
                 return;
             }
 
-            toast.success("Welcome back!");
+            await refetch();
 
-            await redirectUser();
+            const role = (data?.user as { role?: string } | undefined)?.role;
+
+            toast.success("Welcome back!");
+            router.replace(roleHome(role));
+            router.refresh();
         } catch {
             toast.error("Something went wrong. Please try again.");
         } finally {
@@ -112,12 +94,13 @@ export default function SignInPage() {
         try {
             await signIn.social({
                 provider: "google",
-                callbackURL: "/",
+                callbackURL: "/auth/redirect",
             });
         } catch {
             toast.error("Google login failed. Please try again.");
         }
     };
+
 
     return (
         <main className="relative min-h-screen overflow-hidden bg-[#FFF7EC] px-4 py-8 sm:py-12">
