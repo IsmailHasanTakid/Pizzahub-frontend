@@ -208,36 +208,36 @@ export default function VendorMenuPage() {
     };
 
     return (
-        <div className="w-full min-w-0 space-y-6 pb-6 sm:space-y-8 sm:pb-10">
+        <div className="w-full min-w-0 space-y-7 pb-8 sm:space-y-9 sm:pb-10">
 
             {/* ================= HERO HEADER ================= */}
-            <section className="relative isolate overflow-hidden rounded-2xl bg-[#19130f] shadow-xl shadow-orange-950/10 sm:rounded-3xl lg:rounded-[2rem]">
+            <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 shadow-xl shadow-indigo-950/10 sm:rounded-3xl lg:rounded-[2rem]">
 
-                <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_rgba(249,115,22,0.24),_transparent_55%)]" />
+                <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_rgba(99,102,241,0.30),_transparent_55%)]" />
+                <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_bottom_left,_rgba(6,182,212,0.16),_transparent_50%)]" />
 
-                <div className="absolute -right-24 -top-36 -z-10 h-72 w-72 rounded-full border-[35px] border-orange-500/10 sm:h-96 sm:w-96 sm:border-[45px]" />
-
-                <div className="absolute -bottom-32 left-1/3 -z-10 h-72 w-72 rounded-full bg-red-500/10 blur-3xl" />
+                <div className="absolute -right-24 -top-36 -z-10 h-72 w-72 rounded-full border-[35px] border-indigo-400/10 sm:h-96 sm:w-96 sm:border-[45px]" />
+                <div className="absolute -bottom-32 left-1/3 -z-10 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl" />
 
                 <div className="relative flex flex-col justify-between gap-6 p-5 sm:gap-7 sm:p-8 md:p-9 lg:flex-row lg:items-center lg:p-11">
 
                     <div className="min-w-0 max-w-xl">
 
-                        <div className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-orange-400/20 bg-orange-500/10 px-3 py-2 text-[9px] font-black uppercase tracking-[0.14em] text-orange-300 sm:mb-5 sm:px-4 sm:text-[10px] sm:tracking-[0.18em]">
+                        <div className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-indigo-300/20 bg-indigo-400/10 px-3 py-2 text-[9px] font-black uppercase tracking-[0.14em] text-indigo-200 sm:mb-5 sm:px-4 sm:text-[10px] sm:tracking-[0.18em]">
                             <Utensils size={13} className="shrink-0" />
                             <span>Vendor Workspace</span>
-                            <span className="h-1 w-1 shrink-0 rounded-full bg-orange-400" />
+                            <span className="h-1 w-1 shrink-0 rounded-full bg-cyan-400" />
                             <span>Menu Management</span>
                         </div>
 
                         <h1 className="text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
                             Your Menu,
-                            <span className="mt-1 block bg-gradient-to-r from-orange-300 via-orange-400 to-red-400 bg-clip-text text-transparent">
+                            <span className="mt-1 block bg-gradient-to-r from-indigo-300 via-blue-300 to-cyan-300 bg-clip-text text-transparent">
                                 Your Signature.
                             </span>
                         </h1>
 
-                        <p className="mt-4 max-w-lg text-xs leading-6 text-stone-400 sm:text-sm sm:leading-7 md:text-base">
+                        <p className="mt-4 max-w-lg text-xs leading-6 text-slate-300/75 sm:text-sm sm:leading-7 md:text-base">
                             Manage your delicious creations, control availability,
                             update prices and keep your menu looking its best.
                         </p>
@@ -246,7 +246,7 @@ export default function VendorMenuPage() {
 
                             <Link
                                 href="/vendor/menu/add"
-                                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-orange-950/30 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-orange-900/40 sm:px-6"
+                                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-950/30 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-900/40 sm:px-6"
                             >
                                 <Plus size={18} />
                                 Add Menu Item
@@ -259,7 +259,7 @@ export default function VendorMenuPage() {
                             <button
                                 onClick={refresh}
                                 disabled={loading}
-                                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-stone-300 backdrop-blur transition hover:bg-white/10 disabled:opacity-50"
+                                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-slate-200 backdrop-blur transition hover:bg-white/10 disabled:opacity-50"
                             >
                                 <RefreshCw
                                     size={16}
@@ -273,30 +273,30 @@ export default function VendorMenuPage() {
                     {/* Hero Illustration */}
                     <div className="relative mx-auto flex shrink-0 items-center justify-center py-3 sm:py-5 lg:mx-0 lg:py-0">
 
-                        <div className="absolute h-40 w-40 rounded-full bg-orange-500/10 blur-3xl sm:h-64 sm:w-64" />
+                        <div className="absolute h-40 w-40 rounded-full bg-indigo-500/15 blur-3xl sm:h-64 sm:w-64" />
 
-                        <div className="relative flex h-36 w-36 items-center justify-center rounded-full border border-orange-400/20 bg-gradient-to-br from-orange-500/15 to-red-500/5 sm:h-52 sm:w-52">
+                        <div className="relative flex h-36 w-36 items-center justify-center rounded-full border border-indigo-300/20 bg-gradient-to-br from-indigo-400/15 to-cyan-400/5 shadow-2xl shadow-indigo-950/20 sm:h-52 sm:w-52">
 
-                            <div className="flex h-24 w-24 items-center justify-center rounded-full border border-orange-300/20 bg-gradient-to-br from-orange-500/20 to-red-500/10 sm:h-36 sm:w-36">
+                            <div className="flex h-24 w-24 items-center justify-center rounded-full border border-cyan-300/20 bg-gradient-to-br from-indigo-400/20 to-cyan-400/10 sm:h-36 sm:w-36">
                                 <Pizza
                                     size={65}
                                     strokeWidth={1.1}
-                                    className="text-orange-300 drop-shadow-[0_10px_25px_rgba(249,115,22,0.35)] sm:h-[90px] sm:w-[90px]"
+                                    className="text-cyan-200 drop-shadow-[0_10px_25px_rgba(34,211,238,0.25)] sm:h-[90px] sm:w-[90px]"
                                 />
                             </div>
 
-                            <div className="absolute -right-2 top-3 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#29201a] text-orange-400 shadow-xl sm:top-7 sm:h-12 sm:w-12 sm:rounded-2xl">
+                            <div className="absolute -right-2 top-3 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-slate-800 text-cyan-300 shadow-xl sm:top-7 sm:h-12 sm:w-12 sm:rounded-2xl">
                                 <Sparkles size={19} />
                             </div>
 
-                            <div className="absolute -bottom-1 left-0 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#29201a] text-emerald-400 shadow-xl sm:-bottom-2 sm:h-12 sm:w-12 sm:rounded-2xl">
+                            <div className="absolute -bottom-1 left-0 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-slate-800 text-emerald-400 shadow-xl sm:-bottom-2 sm:h-12 sm:w-12 sm:rounded-2xl">
                                 <CheckCircle2 size={19} />
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div className="h-1 w-full bg-gradient-to-r from-orange-500 via-red-500 to-amber-400" />
+                <div className="h-1 w-full bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400" />
             </section>
 
             {/* ================= STATISTICS ================= */}
@@ -304,21 +304,21 @@ export default function VendorMenuPage() {
                 <div className="mb-5 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:items-end min-[480px]:justify-between">
 
                     <div>
-                        <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-600">
+                        <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
                             <Package size={15} />
                             Menu Insights
                         </div>
 
-                        <h2 className="text-xl font-black tracking-tight text-stone-900 sm:text-2xl">
+                        <h2 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
                             Menu Overview
                         </h2>
 
-                        <p className="mt-1 text-xs leading-6 text-stone-500 sm:text-sm">
+                        <p className="mt-1 text-xs leading-6 text-slate-500 sm:text-sm">
                             Monitor your menu inventory and item approval status.
                         </p>
                     </div>
 
-                    <div className="w-fit rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-semibold text-stone-500 shadow-sm">
+                    <div className="w-fit rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-500 shadow-sm">
                         <span className="mr-2 inline-block h-2 w-2 rounded-full bg-emerald-500" />
                         Inventory Summary
                     </div>
@@ -326,7 +326,7 @@ export default function VendorMenuPage() {
 
                 <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4 sm:gap-5">
 
-                    <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-white to-orange-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-orange-900/5">
+                    <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-white to-indigo-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-900/5">
                         <StatCard
                             label="Total Items"
                             value={totalAll}
@@ -355,12 +355,12 @@ export default function VendorMenuPage() {
                         />
                     </div>
 
-                    <div className="rounded-2xl border border-red-100 bg-gradient-to-br from-white to-red-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-red-900/5">
+                    <div className="rounded-2xl border border-rose-100 bg-gradient-to-br from-white to-rose-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-900/5">
                         <StatCard
                             label="Rejected"
                             value={statusCounts?.rejected ?? 0}
                             icon={XCircle}
-                            tone="bg-red-50 text-red-600"
+                            tone="bg-rose-50 text-rose-600"
                             loading={loading && !pagination}
                         />
                     </div>
@@ -368,20 +368,20 @@ export default function VendorMenuPage() {
             </section>
 
             {/* ================= SEARCH AND FILTERS ================= */}
-            <section className="min-w-0 overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm sm:rounded-3xl">
+            <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.02] sm:rounded-3xl">
 
-                <div className="flex items-center gap-3 border-b border-stone-100 px-4 py-4 sm:px-6 sm:py-5">
+                <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
 
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
                         <SlidersHorizontal size={19} />
                     </div>
 
                     <div className="min-w-0">
-                        <h2 className="text-sm font-black text-stone-900 sm:text-base">
+                        <h2 className="text-sm font-black text-slate-900 sm:text-base">
                             Find Your Menu Items
                         </h2>
 
-                        <p className="mt-0.5 text-[11px] text-stone-400 sm:text-xs">
+                        <p className="mt-0.5 text-[11px] text-slate-400 sm:text-xs">
                             Search, filter and organize your menu.
                         </p>
                     </div>
@@ -393,7 +393,7 @@ export default function VendorMenuPage() {
 
                         {/* Search */}
                         <div className="min-w-0">
-                            <label className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-stone-500">
+                            <label className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-slate-500">
                                 <Search size={13} />
                                 Search Items
                             </label>
@@ -401,21 +401,21 @@ export default function VendorMenuPage() {
                             <div className="group relative">
                                 <Search
                                     size={18}
-                                    className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 transition group-focus-within:text-orange-500"
+                                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition group-focus-within:text-indigo-500"
                                 />
 
                                 <input
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Search by item name..."
-                                    className={`${inputClass} h-12 w-full min-w-0 rounded-xl border-stone-200 bg-stone-50/70 pl-11 transition focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-500/10`}
+                                    className={`${inputClass} h-12 w-full min-w-0 rounded-xl border-slate-200 bg-slate-50/70 pl-11 transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-500/10`}
                                 />
                             </div>
                         </div>
 
                         {/* Category */}
                         <div className="min-w-0">
-                            <label className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-stone-500">
+                            <label className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-slate-500">
                                 <Pizza size={13} />
                                 Category
                             </label>
@@ -426,7 +426,7 @@ export default function VendorMenuPage() {
                                     setCategory(e.target.value);
                                     setPage(1);
                                 }}
-                                className={`${inputClass} h-12 w-full min-w-0 rounded-xl border-stone-200 bg-stone-50/70 transition focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-500/10`}
+                                className={`${inputClass} h-12 w-full min-w-0 rounded-xl border-slate-200 bg-slate-50/70 transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-500/10`}
                             >
                                 <option value="All">All Categories</option>
 
@@ -440,7 +440,7 @@ export default function VendorMenuPage() {
 
                         {/* Status */}
                         <div className="min-w-0">
-                            <label className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-stone-500">
+                            <label className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-slate-500">
                                 <Filter size={13} />
                                 Item Status
                             </label>
@@ -451,7 +451,7 @@ export default function VendorMenuPage() {
                                     setStatus(e.target.value);
                                     setPage(1);
                                 }}
-                                className={`${inputClass} h-12 w-full min-w-0 rounded-xl border-stone-200 bg-stone-50/70 transition focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-500/10`}
+                                className={`${inputClass} h-12 w-full min-w-0 rounded-xl border-slate-200 bg-slate-50/70 transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-500/10`}
                             >
                                 <option value="All">All Status</option>
                                 <option value="approved">Approved</option>
@@ -463,7 +463,7 @@ export default function VendorMenuPage() {
 
                         {/* Sort */}
                         <div className="min-w-0">
-                            <label className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-stone-500">
+                            <label className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-slate-500">
                                 <SlidersHorizontal size={13} />
                                 Sort By
                             </label>
@@ -474,7 +474,7 @@ export default function VendorMenuPage() {
                                     setSort(e.target.value);
                                     setPage(1);
                                 }}
-                                className={`${inputClass} h-12 w-full min-w-0 rounded-xl border-stone-200 bg-stone-50/70 transition focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-500/10`}
+                                className={`${inputClass} h-12 w-full min-w-0 rounded-xl border-slate-200 bg-slate-50/70 transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-500/10`}
                             >
                                 <option value="newest">Newest First</option>
                                 <option value="oldest">Oldest First</option>
@@ -484,24 +484,24 @@ export default function VendorMenuPage() {
                         </div>
                     </div>
 
-                    <div className="mt-5 flex flex-col gap-3 border-t border-stone-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
 
                         <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
 
-                            <span className="rounded-lg bg-orange-50 px-3 py-2 font-bold text-orange-600">
+                            <span className="rounded-lg bg-indigo-50 px-3 py-2 font-bold text-indigo-600">
                                 {pagination
                                     ? `${pagination.totalItems ?? 0} item(s) found`
                                     : "Loading..."}
                             </span>
 
                             {category !== "All" && (
-                                <span className="rounded-lg bg-stone-100 px-3 py-2 font-semibold text-stone-600">
+                                <span className="rounded-lg bg-slate-100 px-3 py-2 font-semibold text-slate-600">
                                     {category}
                                 </span>
                             )}
 
                             {status !== "All" && (
-                                <span className="rounded-lg bg-stone-100 px-3 py-2 font-semibold capitalize text-stone-600">
+                                <span className="rounded-lg bg-slate-100 px-3 py-2 font-semibold capitalize text-slate-600">
                                     {status}
                                 </span>
                             )}
@@ -510,7 +510,7 @@ export default function VendorMenuPage() {
                         {hasFilters && (
                             <button
                                 onClick={clearFilters}
-                                className="inline-flex w-fit shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-red-500 transition hover:bg-red-50 hover:text-red-600"
+                                className="inline-flex w-fit shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-rose-500 transition hover:bg-rose-50 hover:text-rose-600"
                             >
                                 <RotateCcw size={14} />
                                 Clear All Filters
@@ -526,21 +526,21 @@ export default function VendorMenuPage() {
                 <div className="mb-5 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:items-end min-[480px]:justify-between">
 
                     <div className="min-w-0">
-                        <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-600">
+                        <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
                             <Utensils size={15} />
                             Your Collection
                         </div>
 
-                        <h2 className="text-xl font-black tracking-tight text-stone-900 sm:text-2xl">
+                        <h2 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
                             My Menu Items
                         </h2>
 
-                        <p className="mt-1 text-xs leading-6 text-stone-500 sm:text-sm">
+                        <p className="mt-1 text-xs leading-6 text-slate-500 sm:text-sm">
                             Manage your food products and their availability.
                         </p>
                     </div>
 
-                    <span className="w-fit rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-bold text-stone-500 shadow-sm">
+                    <span className="w-fit rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-500 shadow-sm">
                         {items.length} Items on this page
                     </span>
                 </div>
@@ -550,7 +550,7 @@ export default function VendorMenuPage() {
                         {Array.from({ length: 6 }).map((_, index) => (
                             <div
                                 key={index}
-                                className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm sm:rounded-3xl"
+                                className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:rounded-3xl"
                             >
                                 <Skeleton className="aspect-[4/3] w-full rounded-none" />
 
@@ -563,24 +563,24 @@ export default function VendorMenuPage() {
                         ))}
                     </div>
                 ) : items.length === 0 ? (
-                    <div className="relative overflow-hidden rounded-2xl border border-dashed border-orange-200 bg-gradient-to-br from-white via-orange-50/50 to-amber-50/50 px-4 py-14 text-center sm:rounded-3xl sm:px-5 sm:py-20">
+                    <div className="relative overflow-hidden rounded-2xl border border-dashed border-indigo-200 bg-gradient-to-br from-white via-indigo-50/50 to-cyan-50/50 px-4 py-14 text-center sm:rounded-3xl sm:px-5 sm:py-20">
 
-                        <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-200/20 blur-3xl" />
-                        <div className="absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-amber-200/20 blur-3xl" />
+                        <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-indigo-200/20 blur-3xl" />
+                        <div className="absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-cyan-200/20 blur-3xl" />
 
                         <div className="relative">
 
-                            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-100 to-amber-100 text-orange-500 shadow-lg shadow-orange-900/5 sm:h-20 sm:w-20 sm:rounded-3xl">
+                            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-100 to-cyan-100 text-indigo-600 shadow-lg shadow-indigo-900/5 sm:h-20 sm:w-20 sm:rounded-3xl">
                                 <Pizza size={35} strokeWidth={1.5} />
                             </div>
 
-                            <h3 className="mt-6 text-xl font-black tracking-tight text-stone-900 sm:text-2xl">
+                            <h3 className="mt-6 text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
                                 {hasFilters
                                     ? "No Matching Items"
                                     : "Your Menu Is Waiting!"}
                             </h3>
 
-                            <p className="mx-auto mt-3 max-w-sm text-xs leading-7 text-stone-500 sm:text-sm">
+                            <p className="mx-auto mt-3 max-w-sm text-xs leading-7 text-slate-500 sm:text-sm">
                                 {hasFilters
                                     ? "We couldn't find any items matching your current filters. Try adjusting your search or clearing the filters."
                                     : "Start building your food collection. Add your first delicious creation and make it available to customers."}
@@ -589,7 +589,7 @@ export default function VendorMenuPage() {
                             {!hasFilters && (
                                 <Link
                                     href="/vendor/menu/add"
-                                    className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-1 hover:shadow-xl"
+                                    className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/20 transition hover:-translate-y-1 hover:shadow-xl"
                                 >
                                     <Plus size={18} />
                                     Add Your First Item
@@ -599,7 +599,7 @@ export default function VendorMenuPage() {
                             {hasFilters && (
                                 <button
                                     onClick={clearFilters}
-                                    className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-stone-900 px-6 py-3 text-sm font-bold text-white transition hover:bg-orange-600"
+                                    className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-sm font-bold text-white transition hover:bg-indigo-600"
                                 >
                                     <RotateCcw size={16} />
                                     Clear Filters
@@ -613,11 +613,11 @@ export default function VendorMenuPage() {
                         {items.map((item) => (
                             <article
                                 key={item._id}
-                                className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:shadow-xl hover:shadow-orange-950/10 sm:rounded-3xl sm:hover:-translate-y-2 sm:hover:shadow-2xl"
+                                className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-xl hover:shadow-indigo-950/10 sm:rounded-3xl sm:hover:-translate-y-2 sm:hover:shadow-2xl"
                             >
 
                                 {/* Image */}
-                                <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-stone-100 to-stone-200">
+                                <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200">
 
                                     {item.images?.[0] ? (
                                         <img
@@ -626,7 +626,7 @@ export default function VendorMenuPage() {
                                             className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
                                         />
                                     ) : (
-                                        <div className="flex h-full flex-col items-center justify-center text-stone-300">
+                                        <div className="flex h-full flex-col items-center justify-center text-slate-300">
                                             <ImageIcon size={45} strokeWidth={1.3} />
                                             <span className="mt-2 text-xs font-semibold">
                                                 No Image Available
@@ -634,7 +634,7 @@ export default function VendorMenuPage() {
                                         </div>
                                     )}
 
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/10 opacity-70 transition group-hover:opacity-90" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-slate-950/10 opacity-70 transition group-hover:opacity-90" />
 
                                     {/* Status */}
                                     <div className="absolute right-3 top-3 sm:right-4 sm:top-4">
@@ -644,17 +644,17 @@ export default function VendorMenuPage() {
                                     </div>
 
                                     {/* Category */}
-                                    <span className="absolute bottom-3 left-3 inline-flex max-w-[75%] items-center gap-2 truncate rounded-xl border border-white/20 bg-black/40 px-3 py-2 text-[11px] font-bold text-white shadow-lg backdrop-blur-md sm:bottom-4 sm:left-4 sm:text-xs">
-                                        <Pizza size={13} className="shrink-0" />
+                                    <span className="absolute bottom-3 left-3 inline-flex max-w-[75%] items-center gap-2 truncate rounded-xl border border-white/20 bg-slate-950/45 px-3 py-2 text-[11px] font-bold text-white shadow-lg backdrop-blur-md sm:bottom-4 sm:left-4 sm:text-xs">
+                                        <Pizza size={13} className="shrink-0 text-cyan-300" />
                                         <span className="truncate">{item.category}</span>
                                     </span>
 
-                                    {/* Image action - visible on mobile */}
+                                    {/* Image action */}
                                     <button
                                         onClick={() => setViewItem(item)}
                                         title="View details"
                                         aria-label={`View ${item.itemName} details`}
-                                        className="absolute bottom-3 right-3 flex h-10 w-10 translate-y-0 items-center justify-center rounded-xl border border-white/20 bg-white/20 text-white opacity-100 shadow-lg backdrop-blur-md transition duration-300 hover:bg-white hover:text-orange-600 sm:bottom-4 sm:right-4 sm:translate-y-3 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
+                                        className="absolute bottom-3 right-3 flex h-10 w-10 translate-y-0 items-center justify-center rounded-xl border border-white/20 bg-white/20 text-white opacity-100 shadow-lg backdrop-blur-md transition duration-300 hover:bg-white hover:text-indigo-600 sm:bottom-4 sm:right-4 sm:translate-y-3 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
                                     >
                                         <Eye size={18} />
                                     </button>
@@ -666,14 +666,14 @@ export default function VendorMenuPage() {
                                     <div className="flex flex-col gap-3 min-[420px]:flex-row min-[420px]:items-start min-[420px]:justify-between">
 
                                         <div className="min-w-0 flex-1">
-                                            <h3 className="truncate text-base font-black tracking-tight text-stone-900 transition group-hover:text-orange-600 sm:text-lg">
+                                            <h3 className="truncate text-base font-black tracking-tight text-slate-900 transition group-hover:text-indigo-600 sm:text-lg">
                                                 {item.itemName}
                                             </h3>
 
-                                            <p className="mt-2 flex items-center gap-1.5 text-xs text-stone-400">
+                                            <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
                                                 <MapPin
                                                     size={13}
-                                                    className="shrink-0 text-orange-500"
+                                                    className="shrink-0 text-indigo-500"
                                                 />
                                                 <span className="truncate">
                                                     {item.location}
@@ -681,23 +681,23 @@ export default function VendorMenuPage() {
                                             </p>
                                         </div>
 
-                                        <div className="w-fit shrink-0 rounded-xl bg-orange-50 px-3 py-2 min-[420px]:text-right">
-                                            <span className="block text-[9px] font-bold uppercase tracking-wider text-orange-400">
+                                        <div className="w-fit shrink-0 rounded-xl border border-indigo-100 bg-indigo-50/80 px-3 py-2 min-[420px]:text-right">
+                                            <span className="block text-[9px] font-bold uppercase tracking-wider text-indigo-400">
                                                 Price
                                             </span>
 
-                                            <p className="mt-0.5 text-lg font-black text-orange-600">
+                                            <p className="mt-0.5 text-lg font-black text-indigo-600">
                                                 {formatPrice(item.price)}
                                             </p>
                                         </div>
                                     </div>
 
-                                    <p className="mt-4 line-clamp-2 min-h-10 text-xs leading-6 text-stone-500">
+                                    <p className="mt-4 line-clamp-2 min-h-10 text-xs leading-6 text-slate-500">
                                         {item.description}
                                     </p>
 
                                     {/* Actions */}
-                                    <div className="mt-auto border-t border-stone-100 pt-4">
+                                    <div className="mt-auto border-t border-slate-100 pt-4">
 
                                         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
 
@@ -711,8 +711,8 @@ export default function VendorMenuPage() {
                                                 className={`inline-flex min-h-10 items-center gap-2 rounded-xl px-3 py-2.5 text-[11px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40 sm:text-xs ${item.status === "approved"
                                                     ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
                                                     : item.status === "inactive"
-                                                        ? "bg-stone-100 text-stone-700 hover:bg-stone-200"
-                                                        : "bg-stone-50 text-stone-400"
+                                                        ? "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                                                        : "bg-slate-50 text-slate-400"
                                                     }`}
                                             >
                                                 {togglingId === item._id ? (
@@ -731,7 +731,7 @@ export default function VendorMenuPage() {
                                                         : "Not available"}
                                             </button>
 
-                                            <span className="text-[10px] font-medium text-stone-400">
+                                            <span className="text-[10px] font-medium text-slate-400">
                                                 Menu Item
                                             </span>
                                         </div>
@@ -741,7 +741,7 @@ export default function VendorMenuPage() {
                                             <button
                                                 onClick={() => setViewItem(item)}
                                                 title="View details"
-                                                className="flex min-h-10 items-center justify-center gap-1 rounded-xl border border-stone-200 bg-stone-50 py-2.5 text-[11px] font-bold text-stone-600 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-600 sm:gap-1.5 sm:text-xs"
+                                                className="flex min-h-10 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-[11px] font-bold text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600 sm:gap-1.5 sm:text-xs"
                                             >
                                                 <Eye size={14} />
                                                 View
@@ -759,7 +759,7 @@ export default function VendorMenuPage() {
                                             <button
                                                 onClick={() => setDeleteTarget(item)}
                                                 title="Delete"
-                                                className="flex min-h-10 items-center justify-center gap-1 rounded-xl border border-red-100 bg-red-50 py-2.5 text-[11px] font-bold text-red-600 transition hover:border-red-200 hover:bg-red-100 sm:gap-1.5 sm:text-xs"
+                                                className="flex min-h-10 items-center justify-center gap-1 rounded-xl border border-rose-100 bg-rose-50 py-2.5 text-[11px] font-bold text-rose-600 transition hover:border-rose-200 hover:bg-rose-100 sm:gap-1.5 sm:text-xs"
                                             >
                                                 <Trash2 size={14} />
                                                 Delete
@@ -774,7 +774,7 @@ export default function VendorMenuPage() {
             </section>
 
             {/* ================= PAGINATION ================= */}
-            <div className="min-w-0 overflow-x-auto rounded-2xl border border-stone-200 bg-white p-3 shadow-sm sm:p-4">
+            <div className="min-w-0 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
                 <div className="min-w-0">
                     <Pagination
                         page={page}
@@ -790,17 +790,18 @@ export default function VendorMenuPage() {
                 open={Boolean(viewItem)}
                 onOpenChange={(open) => !open && setViewItem(null)}
             >
-                <DialogContent className="max-h-[90dvh] w-[calc(100%-1rem)] max-w-2xl overflow-y-auto overflow-x-hidden rounded-2xl border-stone-200 p-0 sm:w-full sm:rounded-3xl">
+                <DialogContent className="max-h-[90dvh] w-[calc(100%-1rem)] max-w-2xl overflow-y-auto overflow-x-hidden rounded-2xl border-slate-200 p-0 sm:w-full sm:rounded-3xl">
 
                     {viewItem && (
                         <>
-                            <div className="relative overflow-hidden bg-[#19130f] px-4 py-6 text-white sm:px-6 sm:py-7">
+                            <div className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 px-4 py-6 text-white sm:px-6 sm:py-7">
 
-                                <div className="absolute -right-10 -top-20 h-48 w-48 rounded-full bg-orange-500/20 blur-3xl" />
+                                <div className="absolute -right-10 -top-20 h-48 w-48 rounded-full bg-indigo-500/20 blur-3xl" />
+                                <div className="absolute -bottom-20 left-1/3 h-40 w-40 rounded-full bg-cyan-500/10 blur-3xl" />
 
                                 <DialogHeader className="relative">
 
-                                    <div className="mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-orange-400/20 bg-orange-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-orange-300">
+                                    <div className="mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-indigo-300/20 bg-indigo-400/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-200">
                                         <Pizza size={13} />
                                         Menu Item Details
                                     </div>
@@ -809,7 +810,7 @@ export default function VendorMenuPage() {
                                         {viewItem.itemName}
                                     </DialogTitle>
 
-                                    <DialogDescription className="mt-2 break-words text-xs text-stone-400 sm:text-sm">
+                                    <DialogDescription className="mt-2 break-words text-xs text-slate-300 sm:text-sm">
                                         {viewItem.category} · {viewItem.location}
                                     </DialogDescription>
                                 </DialogHeader>
@@ -824,34 +825,34 @@ export default function VendorMenuPage() {
                                                 key={url}
                                                 src={url}
                                                 alt={viewItem.itemName}
-                                                className="aspect-[4/3] w-full rounded-xl border border-stone-100 object-cover shadow-sm transition hover:scale-[1.02] sm:rounded-2xl"
+                                                className="aspect-[4/3] w-full rounded-xl border border-slate-100 object-cover shadow-sm transition hover:scale-[1.02] sm:rounded-2xl"
                                             />
                                         ))}
                                     </div>
                                 )}
 
                                 <div>
-                                    <h4 className="mb-2 text-xs font-black uppercase tracking-wider text-stone-400">
+                                    <h4 className="mb-2 text-xs font-black uppercase tracking-wider text-slate-400">
                                         Description
                                     </h4>
 
-                                    <p className="break-words text-xs leading-7 text-stone-600 sm:text-sm">
+                                    <p className="break-words text-xs leading-7 text-slate-600 sm:text-sm">
                                         {viewItem.description}
                                     </p>
                                 </div>
 
                                 <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3">
 
-                                    <div className="rounded-2xl border border-orange-100 bg-orange-50/70 p-4">
-                                        <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+                                    <div className="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4">
+                                        <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
                                             <Package size={17} />
                                         </div>
 
-                                        <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                                             Price
                                         </p>
 
-                                        <p className="mt-1 text-lg font-black text-orange-600">
+                                        <p className="mt-1 text-lg font-black text-indigo-600">
                                             {formatPrice(viewItem.price)}
                                         </p>
                                     </div>
@@ -861,7 +862,7 @@ export default function VendorMenuPage() {
                                             <CheckCircle2 size={17} />
                                         </div>
 
-                                        <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                                             Status
                                         </p>
 
@@ -875,11 +876,11 @@ export default function VendorMenuPage() {
                                             <Clock size={17} />
                                         </div>
 
-                                        <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                                             Added
                                         </p>
 
-                                        <p className="mt-1 text-sm font-bold text-stone-700">
+                                        <p className="mt-1 text-sm font-bold text-slate-700">
                                             {formatDate(viewItem.createdAt)}
                                         </p>
                                     </div>
@@ -895,20 +896,20 @@ export default function VendorMenuPage() {
                 open={Boolean(editItem)}
                 onOpenChange={(open) => !open && setEditItem(null)}
             >
-                <DialogContent className="max-h-[92dvh] w-[calc(100%-1rem)] max-w-2xl overflow-y-auto overflow-x-hidden rounded-2xl border-stone-200 p-4 sm:w-full sm:rounded-3xl sm:p-6">
+                <DialogContent className="max-h-[92dvh] w-[calc(100%-1rem)] max-w-2xl overflow-y-auto overflow-x-hidden rounded-2xl border-slate-200 p-4 sm:w-full sm:rounded-3xl sm:p-6">
 
                     <div className="mb-2">
 
-                        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 sm:h-12 sm:w-12 sm:rounded-2xl">
+                        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 sm:h-12 sm:w-12 sm:rounded-2xl">
                             <Pencil size={22} />
                         </div>
 
                         <DialogHeader>
-                            <DialogTitle className="text-lg font-black text-stone-900 sm:text-xl">
+                            <DialogTitle className="text-lg font-black text-slate-900 sm:text-xl">
                                 Edit Menu Item
                             </DialogTitle>
 
-                            <DialogDescription className="mt-1 text-xs leading-6 text-stone-500 sm:text-sm">
+                            <DialogDescription className="mt-1 text-xs leading-6 text-slate-500 sm:text-sm">
                                 Update your product information, images and pricing.
                             </DialogDescription>
                         </DialogHeader>

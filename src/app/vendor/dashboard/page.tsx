@@ -105,105 +105,113 @@ export default function VendorDashboardPage() {
     const vendorName = session?.user?.name || "Pizza Vendor";
 
     return (
-        <div className="w-full min-w-0 space-y-6 pb-8 sm:space-y-8 sm:pb-10">
+        <div className="w-full min-w-0 space-y-7 pb-8 sm:space-y-9 sm:pb-10">
 
             {/* ================= WELCOME HERO ================= */}
-            <section className="relative isolate overflow-hidden rounded-2xl bg-[#17120f] shadow-2xl shadow-orange-950/10 sm:rounded-[2rem]">
+            <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 shadow-xl shadow-indigo-950/10 sm:rounded-[2rem]">
 
-                <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_rgba(234,88,12,0.30),_transparent_55%)]" />
-                <div className="absolute -right-24 -top-32 -z-10 h-96 w-96 rounded-full border-[45px] border-orange-500/10" />
-                <div className="absolute -bottom-36 right-1/3 -z-10 h-80 w-80 rounded-full bg-red-600/10 blur-3xl" />
+                {/* Decorative Background */}
+                <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(99,102,241,0.28),transparent_55%)]" />
+                <div className="absolute -right-24 -top-32 -z-10 h-96 w-96 rounded-full border-[45px] border-indigo-400/10" />
+                <div className="absolute -bottom-36 right-1/3 -z-10 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl" />
+                <div className="absolute -left-24 bottom-0 -z-10 h-64 w-64 rounded-full bg-blue-600/10 blur-3xl" />
 
-                <div className="relative flex flex-col justify-between gap-7 p-5 sm:gap-8 sm:p-9 lg:flex-row lg:items-center lg:p-12">
+                <div className="relative flex flex-col justify-between gap-8 p-5 sm:p-8 md:p-10 lg:flex-row lg:items-center lg:p-12">
 
                     <div className="min-w-0 max-w-2xl">
 
-                        <div className="mb-4 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-orange-400/20 bg-orange-500/10 px-3 py-2 text-[10px] font-bold tracking-wide text-orange-300 sm:mb-5 sm:px-4 sm:text-xs">
-                            <Sparkles size={14} className="shrink-0" />
+                        <div className="mb-5 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-indigo-300/20 bg-white/[0.06] px-3.5 py-2 text-[10px] font-bold tracking-wide text-indigo-200 backdrop-blur-md sm:text-xs">
+                            <Sparkles size={14} className="shrink-0 text-cyan-300" />
                             VENDOR WORKSPACE
-                            <span className="h-1 w-1 rounded-full bg-orange-400" />
+                            <span className="h-1 w-1 rounded-full bg-cyan-400" />
                             DASHBOARD OVERVIEW
                         </div>
 
-                        <h1 className="break-words text-2xl font-black leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                        <h1 className="break-words text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
                             Welcome back,
-                            <span className="mt-1 block break-words bg-gradient-to-r from-orange-300 via-orange-400 to-red-400 bg-clip-text text-transparent">
+                            <span className="mt-1 block break-words bg-gradient-to-r from-cyan-300 via-indigo-300 to-blue-300 bg-clip-text text-transparent">
                                 {vendorName}!
                             </span>
                         </h1>
 
-                        <p className="mt-4 max-w-lg text-xs leading-6 text-stone-400 sm:mt-5 sm:text-base sm:leading-7">
+                        <p className="mt-4 max-w-lg text-sm leading-7 text-slate-300 sm:mt-5 sm:text-base">
                             Your business, your kitchen, your success. Manage your menu,
                             track incoming orders and grow your pizza business from one place.
                         </p>
 
-                        <div className="mt-6 flex flex-col items-stretch gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
+                        <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
 
                             <Link
                                 href="/vendor/menu/add"
-                                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-950/30 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-orange-900/40 sm:w-auto sm:px-6"
+                                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-950/30 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-900/40 sm:w-auto sm:px-6"
                             >
                                 <Plus size={19} />
                                 Add New Pizza
                                 <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
                             </Link>
 
-                            <div className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm font-medium text-stone-300 backdrop-blur sm:w-auto">
-                                <CalendarDays size={17} className="shrink-0 text-orange-400" />
+                            <div className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3.5 text-sm font-medium text-slate-300 backdrop-blur sm:w-auto">
+                                <CalendarDays size={17} className="shrink-0 text-cyan-300" />
                                 Business Overview
                             </div>
                         </div>
                     </div>
 
+                    {/* Hero Illustration */}
                     <div className="relative hidden shrink-0 items-center justify-center lg:flex">
-                        <div className="absolute h-64 w-64 rounded-full bg-orange-500/10 blur-3xl" />
-                        <div className="relative flex h-56 w-56 items-center justify-center rounded-full border border-orange-400/20 bg-gradient-to-br from-orange-500/15 to-red-500/5 shadow-2xl shadow-orange-950/40">
-                            <div className="flex h-40 w-40 items-center justify-center rounded-full border border-orange-300/20 bg-gradient-to-br from-orange-500/20 to-red-500/10">
-                                <Pizza size={100} strokeWidth={1.1} className="text-orange-300 drop-shadow-[0_10px_25px_rgba(249,115,22,0.35)]" />
+                        <div className="absolute h-64 w-64 rounded-full bg-indigo-500/15 blur-3xl" />
+
+                        <div className="relative flex h-56 w-56 items-center justify-center rounded-full border border-indigo-300/20 bg-gradient-to-br from-indigo-400/15 to-cyan-400/5 shadow-2xl shadow-indigo-950/40 backdrop-blur">
+                            <div className="flex h-40 w-40 items-center justify-center rounded-full border border-cyan-300/20 bg-gradient-to-br from-indigo-400/20 to-blue-500/10">
+                                <Pizza
+                                    size={100}
+                                    strokeWidth={1.1}
+                                    className="text-cyan-200 drop-shadow-[0_10px_25px_rgba(34,211,238,0.25)]"
+                                />
                             </div>
 
-                            <div className="absolute -right-2 top-8 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[#29201a] text-orange-400 shadow-xl">
+                            <div className="absolute -right-2 top-8 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-slate-800 text-amber-300 shadow-xl">
                                 <Crown size={23} />
                             </div>
 
-                            <div className="absolute -bottom-2 left-1 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[#29201a] text-emerald-400 shadow-xl">
+                            <div className="absolute -bottom-2 left-1 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-slate-800 text-emerald-400 shadow-xl">
                                 <TrendingUp size={23} />
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div className="h-1 w-full bg-gradient-to-r from-orange-600 via-red-500 to-amber-400" />
+                <div className="h-1 w-full bg-gradient-to-r from-indigo-600 via-blue-500 to-cyan-400" />
             </section>
 
             {/* ================= SECTION HEADING ================= */}
             <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
 
                 <div className="min-w-0">
-                    <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-orange-600 sm:text-xs">
+                    <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600 sm:text-xs">
                         <Activity size={15} />
                         Performance
                     </div>
 
-                    <h2 className="text-xl font-black tracking-tight text-stone-900 sm:text-2xl">
+                    <h2 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
                         Business Overview
                     </h2>
 
-                    <p className="mt-1 text-xs leading-5 text-stone-500 sm:text-sm">
+                    <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
                         A quick look at how your business is performing.
                     </p>
                 </div>
 
-                <div className="inline-flex items-center rounded-xl border border-stone-200 bg-white px-3 py-2 text-[11px] font-semibold text-stone-500 shadow-sm sm:px-4 sm:text-xs">
+                <div className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-500 shadow-sm sm:px-4 sm:text-xs">
                     <span className="mr-2 inline-block h-2 w-2 rounded-full bg-emerald-500" />
                     Live Dashboard
                 </div>
             </div>
 
             {/* ================= STATISTICS ================= */}
-            <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
+            <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
-                <div className="group min-w-0 rounded-2xl border border-orange-100 bg-gradient-to-br from-white to-orange-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-orange-900/5">
+                <div className="group min-w-0 overflow-hidden rounded-2xl border border-indigo-100 bg-gradient-to-br from-white to-indigo-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-900/5">
                     <StatCard
                         label="Total Menu Items"
                         value={stats?.totalMenuItems ?? 0}
@@ -213,7 +221,7 @@ export default function VendorDashboardPage() {
                     />
                 </div>
 
-                <div className="group min-w-0 rounded-2xl border border-emerald-100 bg-gradient-to-br from-white to-emerald-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-900/5">
+                <div className="group min-w-0 overflow-hidden rounded-2xl border border-emerald-100 bg-gradient-to-br from-white to-emerald-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-900/5">
                     <StatCard
                         label="Active Menu Items"
                         value={stats?.activeMenuItems ?? 0}
@@ -224,7 +232,7 @@ export default function VendorDashboardPage() {
                     />
                 </div>
 
-                <div className="group min-w-0 rounded-2xl border border-amber-100 bg-gradient-to-br from-white to-amber-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-amber-900/5">
+                <div className="group min-w-0 overflow-hidden rounded-2xl border border-amber-100 bg-gradient-to-br from-white to-amber-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-amber-900/5">
                     <StatCard
                         label="Pending Orders"
                         value={stats?.pendingOrders ?? 0}
@@ -235,7 +243,7 @@ export default function VendorDashboardPage() {
                     />
                 </div>
 
-                <div className="group min-w-0 rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-sky-900/5">
+                <div className="group min-w-0 overflow-hidden rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50/70 p-1 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-sky-900/5">
                     <StatCard
                         label="Accepted Orders"
                         value={stats?.acceptedOrders ?? 0}
@@ -250,34 +258,39 @@ export default function VendorDashboardPage() {
             {/* ================= ANALYTICS ================= */}
             <section className="min-w-0">
 
-                <div className="mb-4 sm:mb-5">
-                    <h2 className="text-lg font-black tracking-tight text-stone-900 sm:text-xl">
+                <div className="mb-5">
+                    <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600 sm:text-xs">
+                        <Activity size={15} />
+                        Business Intelligence
+                    </div>
+
+                    <h2 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
                         Analytics & Insights
                     </h2>
 
-                    <p className="mt-1 text-xs leading-5 text-stone-500 sm:text-sm">
+                    <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
                         Understand your order activity and business performance.
                     </p>
                 </div>
 
-                <div className="grid min-w-0 gap-4 sm:gap-5 lg:grid-cols-3">
+                <div className="grid min-w-0 gap-5 lg:grid-cols-3">
 
                     {/* Weekly Orders Chart */}
-                    <div className="min-w-0 overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm transition hover:shadow-lg sm:rounded-3xl lg:col-span-2">
+                    <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:shadow-lg sm:rounded-3xl lg:col-span-2">
 
-                        <div className="flex flex-col justify-between gap-3 border-b border-stone-100 px-4 py-4 sm:flex-row sm:items-center sm:px-6 sm:py-5">
+                        <div className="flex flex-col justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:px-6 sm:py-5">
 
                             <div>
-                                <h3 className="text-sm font-black text-stone-900 sm:text-base">
+                                <h3 className="text-sm font-black text-slate-900 sm:text-base">
                                     Orders Activity
                                 </h3>
 
-                                <p className="mt-1 text-[11px] text-stone-400 sm:text-xs">
+                                <p className="mt-1 text-[11px] text-slate-400 sm:text-xs">
                                     New orders received during the last 7 days
                                 </p>
                             </div>
 
-                            <div className="inline-flex w-fit items-center gap-2 rounded-xl bg-orange-50 px-3 py-2 text-[11px] font-bold text-orange-600 sm:text-xs">
+                            <div className="inline-flex w-fit items-center gap-2 rounded-xl bg-indigo-50 px-3 py-2 text-[11px] font-bold text-indigo-600 sm:text-xs">
                                 <TrendingUp size={15} />
                                 Last 7 Days
                             </div>
@@ -295,15 +308,15 @@ export default function VendorDashboardPage() {
                                         >
                                             <defs>
                                                 <linearGradient id="ordersGradient" x1="0" y1="0" x2="0" y2="1">
-                                                    <stop offset="0%" stopColor="#f97316" stopOpacity={1} />
-                                                    <stop offset="100%" stopColor="#dc2626" stopOpacity={0.75} />
+                                                    <stop offset="0%" stopColor="#6366f1" stopOpacity={1} />
+                                                    <stop offset="100%" stopColor="#06b6d4" stopOpacity={0.8} />
                                                 </linearGradient>
                                             </defs>
 
                                             <CartesianGrid
                                                 strokeDasharray="4 5"
                                                 vertical={false}
-                                                stroke="#f1f0ee"
+                                                stroke="#e2e8f0"
                                             />
 
                                             <XAxis
@@ -311,7 +324,7 @@ export default function VendorDashboardPage() {
                                                 tickLine={false}
                                                 axisLine={false}
                                                 fontSize={11}
-                                                tick={{ fill: "#a8a29e" }}
+                                                tick={{ fill: "#94a3b8" }}
                                                 dy={10}
                                             />
 
@@ -320,16 +333,16 @@ export default function VendorDashboardPage() {
                                                 tickLine={false}
                                                 axisLine={false}
                                                 fontSize={11}
-                                                tick={{ fill: "#a8a29e" }}
+                                                tick={{ fill: "#94a3b8" }}
                                                 width={35}
                                             />
 
                                             <Tooltip
-                                                cursor={{ fill: "#fff7ed", radius: 8 }}
+                                                cursor={{ fill: "#eef2ff", radius: 8 }}
                                                 contentStyle={{
                                                     borderRadius: "14px",
-                                                    border: "1px solid #fed7aa",
-                                                    boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
+                                                    border: "1px solid #c7d2fe",
+                                                    boxShadow: "0 10px 30px rgba(15,23,42,0.08)",
                                                     fontSize: "12px",
                                                 }}
                                             />
@@ -348,14 +361,14 @@ export default function VendorDashboardPage() {
                     </div>
 
                     {/* Order Status Chart */}
-                    <div className="min-w-0 overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm transition hover:shadow-lg sm:rounded-3xl">
+                    <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:shadow-lg sm:rounded-3xl">
 
-                        <div className="border-b border-stone-100 px-4 py-4 sm:px-6 sm:py-5">
-                            <h3 className="text-sm font-black text-stone-900 sm:text-base">
+                        <div className="border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
+                            <h3 className="text-sm font-black text-slate-900 sm:text-base">
                                 Order Distribution
                             </h3>
 
-                            <p className="mt-1 text-[11px] text-stone-400 sm:text-xs">
+                            <p className="mt-1 text-[11px] text-slate-400 sm:text-xs">
                                 Share of all your orders
                             </p>
                         </div>
@@ -366,15 +379,15 @@ export default function VendorDashboardPage() {
                             </div>
                         ) : totalOrders === 0 ? (
                             <div className="flex h-64 flex-col items-center justify-center px-4 text-center sm:h-72">
-                                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-orange-400">
+                                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500">
                                     <Package size={30} />
                                 </div>
 
-                                <p className="mt-4 text-sm font-bold text-stone-700">
+                                <p className="mt-4 text-sm font-bold text-slate-700">
                                     No orders yet
                                 </p>
 
-                                <p className="mt-1 text-xs text-stone-400">
+                                <p className="mt-1 text-xs text-slate-400">
                                     Your order analytics will appear here.
                                 </p>
                             </div>
@@ -400,7 +413,7 @@ export default function VendorDashboardPage() {
                                             <Tooltip
                                                 contentStyle={{
                                                     borderRadius: "12px",
-                                                    border: "1px solid #e7e5e4",
+                                                    border: "1px solid #e2e8f0",
                                                     fontSize: "12px",
                                                 }}
                                             />
@@ -408,11 +421,11 @@ export default function VendorDashboardPage() {
                                     </ResponsiveContainer>
 
                                     <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                                        <span className="text-2xl font-black tracking-tight text-stone-900 sm:text-3xl">
+                                        <span className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
                                             {totalOrders}
                                         </span>
 
-                                        <span className="mt-1 text-[9px] font-bold uppercase tracking-wider text-stone-400 sm:text-[10px]">
+                                        <span className="mt-1 text-[9px] font-bold uppercase tracking-wider text-slate-400 sm:text-[10px]">
                                             Total Orders
                                         </span>
                                     </div>
@@ -422,18 +435,18 @@ export default function VendorDashboardPage() {
                                     {statusData.map((item) => (
                                         <div
                                             key={item.name}
-                                            className="flex min-w-0 items-center gap-1.5 rounded-xl bg-stone-50 px-2 py-3 transition hover:bg-stone-100 sm:gap-2 sm:px-3"
+                                            className="flex min-w-0 items-center gap-1.5 rounded-xl bg-slate-50 px-2 py-3 transition hover:bg-indigo-50 sm:gap-2 sm:px-3"
                                         >
                                             <span
                                                 className="h-2 w-2 shrink-0 rounded-full"
                                                 style={{ backgroundColor: item.color }}
                                             />
 
-                                            <span className="truncate text-[10px] font-medium capitalize text-stone-500 sm:text-xs">
+                                            <span className="truncate text-[10px] font-medium capitalize text-slate-500 sm:text-xs">
                                                 {item.name}
                                             </span>
 
-                                            <span className="ml-auto text-xs font-black text-stone-800 sm:text-sm">
+                                            <span className="ml-auto text-xs font-black text-slate-800 sm:text-sm">
                                                 {item.value}
                                             </span>
                                         </div>
@@ -446,21 +459,21 @@ export default function VendorDashboardPage() {
             </section>
 
             {/* ================= RECENT ORDERS ================= */}
-            <section className="min-w-0 overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm sm:rounded-3xl">
+            <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm sm:rounded-3xl">
 
-                <div className="flex flex-col justify-between gap-4 border-b border-stone-100 p-4 sm:flex-row sm:items-center sm:p-6 lg:p-7">
+                <div className="flex flex-col justify-between gap-4 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:p-6 lg:p-7">
 
                     <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-lg shadow-orange-500/20 sm:h-12 sm:w-12 sm:rounded-2xl">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white shadow-lg shadow-indigo-500/20 sm:h-12 sm:w-12 sm:rounded-2xl">
                             <ShoppingBag size={22} />
                         </div>
 
                         <div className="min-w-0">
-                            <h3 className="text-base font-black text-stone-900 sm:text-lg">
+                            <h3 className="text-base font-black text-slate-900 sm:text-lg">
                                 Recent Orders
                             </h3>
 
-                            <p className="mt-1 text-[11px] text-stone-400 sm:text-xs">
+                            <p className="mt-1 text-[11px] text-slate-400 sm:text-xs">
                                 Latest orders received from your customers
                             </p>
                         </div>
@@ -468,7 +481,7 @@ export default function VendorDashboardPage() {
 
                     <Link
                         href="/vendor/orders"
-                        className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-4 py-2.5 text-xs font-bold text-orange-600 transition hover:border-orange-500 hover:bg-orange-500 hover:text-white sm:w-auto sm:text-sm"
+                        className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-bold text-indigo-600 transition hover:border-indigo-500 hover:bg-indigo-600 hover:text-white sm:w-auto sm:text-sm"
                     >
                         View All Orders
                         <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
@@ -476,7 +489,7 @@ export default function VendorDashboardPage() {
                 </div>
 
                 {/* Mobile Order Cards */}
-                <div className="divide-y divide-stone-100 md:hidden">
+                <div className="divide-y divide-slate-100 md:hidden">
 
                     {loading ? (
                         Array.from({ length: 4 }).map((_, index) => (
@@ -488,15 +501,15 @@ export default function VendorDashboardPage() {
                         ))
                     ) : orders.length === 0 ? (
                         <div className="px-4 py-12 text-center">
-                            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-orange-400">
+                            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500">
                                 <Package size={30} />
                             </div>
 
-                            <p className="mt-4 text-sm font-bold text-stone-700">
+                            <p className="mt-4 text-sm font-bold text-slate-700">
                                 No orders available
                             </p>
 
-                            <p className="mt-1 text-xs text-stone-400">
+                            <p className="mt-1 text-xs text-slate-400">
                                 New customer orders will appear here.
                             </p>
                         </div>
@@ -504,10 +517,10 @@ export default function VendorDashboardPage() {
                         orders.map((order) => (
                             <div
                                 key={order._id}
-                                className="space-y-3 p-4 transition hover:bg-orange-50/40"
+                                className="space-y-3 p-4 transition hover:bg-indigo-50/40"
                             >
                                 <div className="flex items-center justify-between gap-3">
-                                    <span className="inline-flex items-center rounded-lg bg-stone-100 px-3 py-2 text-xs font-black text-stone-700">
+                                    <span className="inline-flex items-center rounded-lg bg-slate-100 px-3 py-2 text-xs font-black text-slate-700">
                                         #{order._id.slice(-6).toUpperCase()}
                                     </span>
 
@@ -515,43 +528,43 @@ export default function VendorDashboardPage() {
                                 </div>
 
                                 <div className="min-w-0">
-                                    <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                                         Customer
                                     </p>
 
-                                    <p className="mt-1 truncate text-sm font-semibold text-stone-700">
+                                    <p className="mt-1 truncate text-sm font-semibold text-slate-700">
                                         {getCustomerName(order.customer)}
                                     </p>
                                 </div>
 
                                 <div className="min-w-0">
-                                    <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                                         Items
                                     </p>
 
-                                    <p className="mt-1 break-words text-xs leading-5 text-stone-500">
+                                    <p className="mt-1 break-words text-xs leading-5 text-slate-500">
                                         {order.items?.map((item) => item.itemName).filter(Boolean).join(", ") ||
                                             "Menu Item"}
                                     </p>
                                 </div>
 
-                                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                                     <div>
-                                        <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                                             Order Date
                                         </p>
 
-                                        <p className="mt-1 text-xs font-medium text-stone-500">
+                                        <p className="mt-1 text-xs font-medium text-slate-500">
                                             {formatDate(order.createdAt)}
                                         </p>
                                     </div>
 
                                     <div className="text-right">
-                                        <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                                             Amount
                                         </p>
 
-                                        <p className="mt-1 text-sm font-black text-stone-900">
+                                        <p className="mt-1 text-sm font-black text-slate-900">
                                             {formatPrice(order.totalAmount ?? order.subtotal ?? 0)}
                                         </p>
                                     </div>
@@ -564,7 +577,7 @@ export default function VendorDashboardPage() {
                 {/* Desktop Order Table */}
                 <div className="hidden overflow-x-auto md:block">
                     <table className="w-full min-w-[680px] text-left text-sm">
-                        <thead className="bg-stone-50/80 text-[10px] font-bold uppercase tracking-[0.15em] text-stone-400">
+                        <thead className="bg-slate-50/80 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
                             <tr>
                                 <th className="px-6 py-5">Order Details</th>
                                 <th className="px-6 py-5">Customer</th>
@@ -575,7 +588,7 @@ export default function VendorDashboardPage() {
                             </tr>
                         </thead>
 
-                        <tbody className="divide-y divide-stone-100">
+                        <tbody className="divide-y divide-slate-100">
                             {loading ? (
                                 Array.from({ length: 4 }).map((_, index) => (
                                     <tr key={index}>
@@ -587,15 +600,15 @@ export default function VendorDashboardPage() {
                             ) : orders.length === 0 ? (
                                 <tr>
                                     <td colSpan={6} className="px-6 py-16 text-center">
-                                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-orange-400">
+                                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500">
                                             <Package size={30} />
                                         </div>
 
-                                        <p className="mt-4 text-sm font-bold text-stone-700">
+                                        <p className="mt-4 text-sm font-bold text-slate-700">
                                             No orders available
                                         </p>
 
-                                        <p className="mt-1 text-xs text-stone-400">
+                                        <p className="mt-1 text-xs text-slate-400">
                                             New customer orders will appear here.
                                         </p>
                                     </td>
@@ -604,31 +617,31 @@ export default function VendorDashboardPage() {
                                 orders.map((order) => (
                                     <tr
                                         key={order._id}
-                                        className="group transition duration-200 hover:bg-orange-50/40"
+                                        className="group transition duration-200 hover:bg-indigo-50/40"
                                     >
                                         <td className="px-6 py-5">
-                                            <span className="inline-flex items-center gap-2 rounded-lg bg-stone-100 px-3 py-2 text-xs font-black text-stone-700 transition group-hover:bg-orange-100 group-hover:text-orange-700">
+                                            <span className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-xs font-black text-slate-700 transition group-hover:bg-indigo-100 group-hover:text-indigo-700">
                                                 #{order._id.slice(-6).toUpperCase()}
                                             </span>
                                         </td>
 
                                         <td className="px-6 py-5">
-                                            <span className="font-semibold text-stone-700">
+                                            <span className="font-semibold text-slate-700">
                                                 {getCustomerName(order.customer)}
                                             </span>
                                         </td>
 
-                                        <td className="max-w-[220px] truncate px-6 py-5 text-stone-500">
+                                        <td className="max-w-[220px] truncate px-6 py-5 text-slate-500">
                                             {order.items?.map((item) => item.itemName).filter(Boolean).join(", ") ||
                                                 "Menu Item"}
                                         </td>
 
-                                        <td className="px-6 py-5 text-xs font-medium text-stone-500">
+                                        <td className="px-6 py-5 text-xs font-medium text-slate-500">
                                             {formatDate(order.createdAt)}
                                         </td>
 
                                         <td className="px-6 py-5">
-                                            <span className="font-black text-stone-900">
+                                            <span className="font-black text-slate-900">
                                                 {formatPrice(order.totalAmount ?? order.subtotal ?? 0)}
                                             </span>
                                         </td>
@@ -643,14 +656,14 @@ export default function VendorDashboardPage() {
                     </table>
                 </div>
 
-                <div className="flex flex-col items-start justify-between gap-2 border-t border-stone-100 bg-stone-50/50 px-4 py-4 sm:flex-row sm:items-center sm:px-6">
-                    <span className="text-[11px] font-medium text-stone-400 sm:text-xs">
+                <div className="flex flex-col items-start justify-between gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-4 sm:flex-row sm:items-center sm:px-6">
+                    <span className="text-[11px] font-medium text-slate-400 sm:text-xs">
                         Showing latest 5 orders
                     </span>
 
                     <Link
                         href="/vendor/orders"
-                        className="text-xs font-bold text-orange-600 transition hover:text-orange-700"
+                        className="text-xs font-bold text-indigo-600 transition hover:text-indigo-700"
                     >
                         Manage orders →
                     </Link>
@@ -658,21 +671,21 @@ export default function VendorDashboardPage() {
             </section>
 
             {/* ================= SUBSCRIPTION ================= */}
-            <section className="relative isolate overflow-hidden rounded-2xl border border-orange-200/70 bg-gradient-to-br from-orange-50 via-white to-amber-50 shadow-sm sm:rounded-3xl">
+            <section className="relative isolate overflow-hidden rounded-3xl border border-indigo-200/70 bg-gradient-to-br from-white via-indigo-50 to-cyan-50 shadow-sm">
 
-                <div className="absolute -right-20 -top-20 -z-10 h-64 w-64 rounded-full bg-orange-200/30 blur-3xl" />
-                <div className="absolute -bottom-24 left-1/3 -z-10 h-64 w-64 rounded-full bg-amber-200/30 blur-3xl" />
+                <div className="absolute -right-20 -top-20 -z-10 h-64 w-64 rounded-full bg-indigo-200/30 blur-3xl" />
+                <div className="absolute -bottom-24 left-1/3 -z-10 h-64 w-64 rounded-full bg-cyan-200/30 blur-3xl" />
 
-                <div className="relative flex flex-col justify-between gap-5 p-5 sm:gap-7 sm:p-8 lg:flex-row lg:items-center">
+                <div className="relative flex flex-col justify-between gap-6 p-5 sm:p-8 lg:flex-row lg:items-center">
 
                     <div className="flex min-w-0 items-start gap-3 sm:gap-5">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 via-red-500 to-amber-500 text-white shadow-xl shadow-orange-500/20 sm:h-16 sm:w-16 sm:rounded-2xl">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 text-white shadow-xl shadow-indigo-500/20 sm:h-16 sm:w-16 sm:rounded-2xl">
                             <Crown size={25} />
                         </div>
 
                         <div className="min-w-0">
                             <div className="mb-2 flex flex-wrap items-center gap-2">
-                                <span className="text-[10px] font-black uppercase tracking-[0.18em] text-orange-600">
+                                <span className="text-[10px] font-black uppercase tracking-[0.18em] text-indigo-600">
                                     YOUR MEMBERSHIP
                                 </span>
 
@@ -683,11 +696,11 @@ export default function VendorDashboardPage() {
                                 )}
                             </div>
 
-                            <h3 className="break-words text-lg font-black capitalize tracking-tight text-stone-900 sm:text-xl">
+                            <h3 className="break-words text-lg font-black capitalize tracking-tight text-slate-900 sm:text-xl">
                                 {loading ? "Loading plan..." : `${stats?.subscriptionPlan ?? "free"} Plan`}
                             </h3>
 
-                            <p className="mt-2 text-xs leading-6 text-stone-500 sm:text-sm">
+                            <p className="mt-2 text-xs leading-6 text-slate-500 sm:text-sm">
                                 {isPremium
                                     ? `Unlimited menu items and Premium badge are active${stats?.subscriptionExpiresAt
                                         ? ` until ${formatDate(stats.subscriptionExpiresAt)}`
@@ -700,7 +713,7 @@ export default function VendorDashboardPage() {
 
                     <Link
                         href="/vendor/subscription"
-                        className="group inline-flex w-full shrink-0 items-center justify-center gap-3 rounded-xl bg-[#1c1917] px-5 py-3.5 text-xs font-bold text-white shadow-lg transition duration-300 hover:-translate-y-1 hover:bg-gradient-to-r hover:from-orange-500 hover:to-red-500 hover:shadow-xl sm:w-auto sm:px-6 sm:py-4 sm:text-sm"
+                        className="group inline-flex w-full shrink-0 items-center justify-center gap-3 rounded-xl bg-slate-900 px-5 py-3.5 text-xs font-bold text-white shadow-lg transition duration-300 hover:-translate-y-1 hover:bg-gradient-to-r hover:from-indigo-600 hover:to-cyan-500 hover:shadow-xl sm:w-auto sm:px-6 sm:py-4 sm:text-sm"
                     >
                         <Crown size={17} className="text-amber-400 transition group-hover:text-white" />
 
@@ -710,7 +723,7 @@ export default function VendorDashboardPage() {
                     </Link>
                 </div>
 
-                <div className="h-1 w-full bg-gradient-to-r from-orange-400 via-red-500 to-amber-400" />
+                <div className="h-1 w-full bg-gradient-to-r from-indigo-600 via-blue-500 to-cyan-400" />
             </section>
         </div>
     );

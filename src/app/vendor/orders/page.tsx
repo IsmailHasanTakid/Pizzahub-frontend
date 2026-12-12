@@ -164,95 +164,150 @@ export default function VendorOrdersPage() {
     };
 
     return (
-        <div className="w-full min-w-0 space-y-6 pb-6 sm:space-y-8 sm:pb-10">
+        <div className="w-full min-w-0 space-y-6 pb-8 sm:space-y-8 sm:pb-10">
 
             {/* Heading */}
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div className="min-w-0">
-                    <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
-                        Customer Orders
-                    </h1>
+            <div className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 px-5 py-7 shadow-xl shadow-indigo-950/10 sm:px-8 sm:py-9">
+                <div className="pointer-events-none absolute -right-16 -top-24 -z-10 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-28 left-1/3 -z-10 h-64 w-64 rounded-full bg-cyan-400/10 blur-3xl" />
 
-                    <p className="mt-2 text-sm leading-6 text-stone-500">
-                        Review customer orders and respond to pending requests.
-                    </p>
+                <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+                    <div className="min-w-0">
+                        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-200 backdrop-blur-sm sm:text-xs">
+                            <ShoppingBag size={14} />
+                            Vendor Workspace
+                            <span className="h-1 w-1 rounded-full bg-cyan-300" />
+                            Order Management
+                        </div>
+
+                        <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl">
+                            Customer Orders
+                        </h1>
+
+                        <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300 sm:text-base">
+                            Manage incoming orders, review customer requests, and keep your business running smoothly.
+                        </p>
+                    </div>
+
+                    <button
+                        onClick={() => {
+                            setReloadKey((key) => key + 1);
+                            setStatsKey((key) => key + 1);
+                        }}
+                        disabled={loading}
+                        className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-5 py-3 text-sm font-bold text-white shadow-lg backdrop-blur-sm transition hover:border-cyan-300/40 hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                    >
+                        <RefreshCw
+                            size={17}
+                            className={loading ? "animate-spin" : ""}
+                        />
+                        Refresh Orders
+                    </button>
                 </div>
 
-                <button
-                    onClick={() => {
-                        setReloadKey((key) => key + 1);
-                        setStatsKey((key) => key + 1);
-                    }}
-                    disabled={loading}
-                    className={`${btnOutline} w-full justify-center sm:w-auto`}
-                >
-                    <RefreshCw
-                        size={17}
-                        className={loading ? "animate-spin" : ""}
-                    />
-                    Refresh
-                </button>
+                <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-blue-500 via-cyan-400 to-indigo-400" />
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-5 xl:grid-cols-4">
-                <StatCard
-                    label="Total Orders"
-                    value={totalOrders}
-                    icon={ShoppingBag}
-                    loading={!stats}
-                />
+            <section className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-indigo-500">
+                            Performance Overview
+                        </p>
+                        <h2 className="mt-1 text-lg font-black tracking-tight text-slate-800 sm:text-xl">
+                            Order Statistics
+                        </h2>
+                    </div>
 
-                <StatCard
-                    label="Pending"
-                    value={byStatus?.pending ?? 0}
-                    icon={Clock}
-                    tone="bg-amber-50 text-amber-600"
-                    loading={!stats}
-                />
+                    <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 shadow-sm">
+                        All Orders
+                    </span>
+                </div>
 
-                <StatCard
-                    label="Accepted"
-                    value={byStatus?.accepted ?? 0}
-                    icon={CheckCircle}
-                    tone="bg-emerald-50 text-emerald-600"
-                    loading={!stats}
-                />
+                <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-5 xl:grid-cols-4">
+                    <StatCard
+                        label="Total Orders"
+                        value={totalOrders}
+                        icon={ShoppingBag}
+                        loading={!stats}
+                    />
 
-                <StatCard
-                    label="Rejected"
-                    value={byStatus?.rejected ?? 0}
-                    icon={XCircle}
-                    tone="bg-red-50 text-red-600"
-                    loading={!stats}
-                />
-            </div>
+                    <StatCard
+                        label="Pending"
+                        value={byStatus?.pending ?? 0}
+                        icon={Clock}
+                        tone="bg-amber-50 text-amber-600"
+                        loading={!stats}
+                    />
+
+                    <StatCard
+                        label="Accepted"
+                        value={byStatus?.accepted ?? 0}
+                        icon={CheckCircle}
+                        tone="bg-emerald-50 text-emerald-600"
+                        loading={!stats}
+                    />
+
+                    <StatCard
+                        label="Rejected"
+                        value={byStatus?.rejected ?? 0}
+                        icon={XCircle}
+                        tone="bg-red-50 text-red-600"
+                        loading={!stats}
+                    />
+                </div>
+            </section>
 
             {/* Orders */}
-            <section className="min-w-0 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+            <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/50 sm:rounded-3xl">
+
+                {/* Section Header */}
+                <div className="flex flex-col justify-between gap-2 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-4 py-5 sm:flex-row sm:items-center sm:px-6">
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                                <Package size={18} />
+                            </div>
+                            <div>
+                                <h2 className="text-base font-black text-slate-800 sm:text-lg">
+                                    Order Management
+                                </h2>
+                                <p className="mt-0.5 text-xs text-slate-400">
+                                    Review and manage customer requests
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <span className="inline-flex w-fit items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50/70 px-3 py-1.5 text-xs font-bold text-indigo-600">
+                        <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
+                        {pagination?.totalItems ?? 0} Orders
+                    </span>
+                </div>
 
                 {/* Filters */}
-                <div className="border-b border-stone-100 p-4 sm:p-5 md:p-6">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_200px]">
+                <div className="border-b border-slate-100 bg-white p-4 sm:p-5 md:p-6">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
 
                         <div className="relative min-w-0">
                             <Search
                                 size={18}
-                                className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400"
+                                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
                             />
 
                             <input
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Search by customer, order ID or item..."
-                                className={`${inputClass} w-full min-w-0 pl-11`}
+                                className={`${inputClass} w-full min-w-0 rounded-xl border-slate-200 bg-slate-50/70 pl-11 transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-500/10`}
                             />
                         </div>
 
                         <div className="relative min-w-0">
                             <Filter
                                 size={17}
-                                className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400"
+                                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
                             />
 
                             <select
@@ -261,7 +316,7 @@ export default function VendorOrdersPage() {
                                     setStatusFilter(e.target.value);
                                     setPage(1);
                                 }}
-                                className={`${inputClass} w-full appearance-none pl-11`}
+                                className={`${inputClass} w-full appearance-none rounded-xl border-slate-200 bg-slate-50/70 pl-11 transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-500/10`}
                             >
                                 <option value="all">All Status</option>
                                 <option value="pending">Pending</option>
@@ -279,7 +334,7 @@ export default function VendorOrdersPage() {
                         {Array.from({ length: 3 }).map((_, index) => (
                             <Skeleton
                                 key={index}
-                                className="h-48 w-full rounded-xl"
+                                className="h-48 w-full rounded-2xl"
                             />
                         ))}
                     </div>
@@ -287,15 +342,15 @@ export default function VendorOrdersPage() {
 
                     /* Empty State */
                     <div className="px-5 py-16 text-center sm:py-20">
-                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-orange-400">
+                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 text-indigo-500 shadow-sm shadow-indigo-100/50">
                             <Package size={30} />
                         </div>
 
-                        <h3 className="mt-5 text-lg font-bold">
+                        <h3 className="mt-5 text-lg font-black text-slate-800">
                             No orders found
                         </h3>
 
-                        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-stone-400">
+                        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-400">
                             {statusFilter === "all" && !search
                                 ? "You haven't received any customer orders yet."
                                 : "Try changing your search or status filter."}
@@ -304,56 +359,71 @@ export default function VendorOrdersPage() {
                 ) : (
 
                     /* Order List */
-                    <div className="divide-y divide-stone-100">
+                    <div className="divide-y divide-slate-100">
                         {visibleOrders.map((order) => {
                             const customerName = getCustomerName(order.customer);
 
                             return (
                                 <article
                                     key={order._id}
-                                    className="min-w-0 p-4 transition hover:bg-stone-50/60 sm:p-5 md:p-6"
+                                    className="group min-w-0 p-4 transition-colors duration-200 hover:bg-slate-50/70 sm:p-5 md:p-6"
                                 >
                                     {/* Header */}
                                     <div className="flex min-w-0 flex-col justify-between gap-3 sm:flex-row sm:items-center">
                                         <div className="min-w-0">
                                             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                                                <h4 className="text-sm font-black sm:text-base">
+                                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 transition group-hover:bg-indigo-100">
+                                                    <ShoppingBag size={15} />
+                                                </div>
+
+                                                <h4 className="text-sm font-black tracking-tight text-slate-800 sm:text-base">
                                                     Order #{order._id.slice(-6).toUpperCase()}
                                                 </h4>
 
                                                 <StatusBadge status={order.status} />
                                             </div>
 
-                                            <p className="mt-2 text-xs text-stone-400">
+                                            <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
+                                                <CalendarDays size={13} />
                                                 Requested on {formatDate(order.createdAt)}
                                             </p>
                                         </div>
 
-                                        <p className="text-xl font-black text-red-600 sm:text-2xl">
-                                            {formatPrice(order.totalAmount ?? order.subtotal ?? 0)}
-                                        </p>
+                                        <div className="sm:text-right">
+                                            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                                Order Total
+                                            </p>
+                                            <p className="mt-0.5 text-xl font-black tracking-tight text-indigo-600 sm:text-2xl">
+                                                {formatPrice(order.totalAmount ?? order.subtotal ?? 0)}
+                                            </p>
+                                        </div>
                                     </div>
 
                                     {/* Details */}
-                                    <div className="mt-5 grid min-w-0 grid-cols-1 gap-4 rounded-xl bg-stone-50 p-4 sm:grid-cols-2 lg:grid-cols-3">
+                                    <div className="mt-5 grid min-w-0 grid-cols-1 gap-4 rounded-2xl border border-slate-100 bg-slate-50/80 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
 
                                         {/* Customer */}
                                         <div className="min-w-0">
-                                            <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
-                                                Customer
-                                            </p>
+                                            <div className="mb-3 flex items-center gap-2">
+                                                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
+                                                    <ShoppingBag size={14} />
+                                                </div>
+                                                <p className="text-[11px] font-black uppercase tracking-wider text-slate-500">
+                                                    Customer
+                                                </p>
+                                            </div>
 
-                                            <p className="mt-1 break-words text-sm font-bold">
+                                            <p className="break-words text-sm font-bold text-slate-800">
                                                 {customerName}
                                             </p>
 
-                                            <p className="mt-1 break-all text-xs text-stone-500">
+                                            <p className="mt-1 break-all text-xs text-slate-500">
                                                 {order.customer?.email || "No email available"}
                                             </p>
 
                                             {order.phone && (
-                                                <p className="mt-2 flex items-center gap-1.5 break-all text-xs text-stone-500">
-                                                    <Phone size={13} className="shrink-0" />
+                                                <p className="mt-2 flex items-center gap-1.5 break-all text-xs text-slate-500">
+                                                    <Phone size={13} className="shrink-0 text-indigo-500" />
                                                     {order.phone}
                                                 </p>
                                             )}
@@ -361,22 +431,27 @@ export default function VendorOrdersPage() {
 
                                         {/* Delivery */}
                                         <div className="min-w-0">
-                                            <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
-                                                Delivery
-                                            </p>
+                                            <div className="mb-3 flex items-center gap-2">
+                                                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-100 text-cyan-600">
+                                                    <MapPin size={14} />
+                                                </div>
+                                                <p className="text-[11px] font-black uppercase tracking-wider text-slate-500">
+                                                    Delivery
+                                                </p>
+                                            </div>
 
-                                            <p className="mt-1 flex items-center gap-2 text-sm font-bold">
+                                            <p className="flex items-center gap-2 text-sm font-bold text-slate-800">
                                                 <CalendarDays
                                                     size={15}
-                                                    className="shrink-0 text-orange-500"
+                                                    className="shrink-0 text-indigo-500"
                                                 />
                                                 {formatDateOnly(order.deliveryDate)}
                                             </p>
 
-                                            <p className="mt-2 flex items-start gap-2 text-xs leading-5 text-stone-600">
+                                            <p className="mt-2 flex items-start gap-2 text-xs leading-5 text-slate-600">
                                                 <MapPin
                                                     size={14}
-                                                    className="mt-0.5 shrink-0 text-orange-500"
+                                                    className="mt-0.5 shrink-0 text-indigo-500"
                                                 />
                                                 <span className="break-words">
                                                     {order.deliveryAddress || "Address not available"}
@@ -386,14 +461,19 @@ export default function VendorOrdersPage() {
 
                                         {/* Message */}
                                         <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-                                            <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
-                                                Customer Message
-                                            </p>
+                                            <div className="mb-3 flex items-center gap-2">
+                                                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-100 text-violet-600">
+                                                    <MessageSquare size={14} />
+                                                </div>
+                                                <p className="text-[11px] font-black uppercase tracking-wider text-slate-500">
+                                                    Customer Message
+                                                </p>
+                                            </div>
 
-                                            <p className="mt-1 flex items-start gap-2 text-xs leading-5 text-stone-600">
+                                            <p className="flex items-start gap-2 text-xs leading-5 text-slate-600">
                                                 <MessageSquare
                                                     size={14}
-                                                    className="mt-0.5 shrink-0 text-orange-500"
+                                                    className="mt-0.5 shrink-0 text-indigo-500"
                                                 />
 
                                                 <span className="break-words">
@@ -405,39 +485,45 @@ export default function VendorOrdersPage() {
 
                                     {/* Items */}
                                     <div className="mt-5 min-w-0">
-                                        <p className="mb-3 text-xs font-bold uppercase tracking-wider text-stone-400">
-                                            Ordered Items
-                                        </p>
+                                        <div className="mb-3 flex items-center justify-between gap-2">
+                                            <p className="text-xs font-black uppercase tracking-wider text-slate-500">
+                                                Ordered Items
+                                            </p>
+
+                                            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-500">
+                                                {order.items?.length ?? 0} Items
+                                            </span>
+                                        </div>
 
                                         <div className="space-y-3">
                                             {order.items?.map((item, index) => (
                                                 <div
                                                     key={`${order._id}-${index}`}
-                                                    className="flex min-w-0 items-center gap-3"
+                                                    className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-100 bg-white p-2.5 transition hover:border-indigo-100 hover:bg-indigo-50/20 sm:p-3"
                                                 >
                                                     {item.images?.[0] ? (
                                                         <img
                                                             src={item.images[0]}
                                                             alt={item.itemName}
-                                                            className="h-11 w-11 shrink-0 rounded-xl object-cover sm:h-12 sm:w-12"
+                                                            className="h-11 w-11 shrink-0 rounded-xl object-cover ring-1 ring-slate-100 sm:h-12 sm:w-12"
                                                         />
                                                     ) : (
-                                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-500 sm:h-12 sm:w-12">
+                                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-500 sm:h-12 sm:w-12">
                                                             <Pizza size={20} />
                                                         </div>
                                                     )}
 
                                                     <div className="min-w-0 flex-1">
-                                                        <p className="truncate text-sm font-bold">
+                                                        <p className="truncate text-sm font-bold text-slate-800">
                                                             {item.itemName}
                                                         </p>
 
-                                                        <p className="mt-0.5 text-xs text-stone-400">
+                                                        <p className="mt-0.5 text-xs text-slate-400">
                                                             {formatPrice(item.price)} × {item.quantity}
                                                         </p>
                                                     </div>
 
-                                                    <p className="shrink-0 text-right text-xs font-bold sm:text-sm">
+                                                    <p className="shrink-0 text-right text-xs font-black text-slate-700 sm:text-sm">
                                                         {formatPrice(item.price * item.quantity)}
                                                     </p>
                                                 </div>
@@ -446,9 +532,9 @@ export default function VendorOrdersPage() {
                                     </div>
 
                                     {/* Actions */}
-                                    <div className="mt-5 flex min-w-0 flex-col gap-3 border-t border-stone-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                                    <div className="mt-5 flex min-w-0 flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
 
-                                        <p className="text-xs leading-5 text-stone-400">
+                                        <p className="text-xs leading-5 text-slate-400">
                                             {order.status === "pending"
                                                 ? "This order is waiting for your response."
                                                 : `This order is ${order.status}.`}
@@ -460,7 +546,7 @@ export default function VendorOrdersPage() {
                                                     onClick={() =>
                                                         setDecision({ order, status: "rejected" })
                                                     }
-                                                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-2.5 text-xs font-bold text-red-600 transition hover:bg-red-50 sm:gap-2 sm:px-4"
+                                                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-2.5 text-xs font-bold text-red-600 shadow-sm transition hover:border-red-300 hover:bg-red-50 sm:gap-2 sm:px-4"
                                                 >
                                                     <XCircle size={15} />
                                                     Reject
@@ -470,7 +556,7 @@ export default function VendorOrdersPage() {
                                                     onClick={() =>
                                                         setDecision({ order, status: "accepted" })
                                                     }
-                                                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-600 sm:gap-2 sm:px-4"
+                                                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-3 py-2.5 text-xs font-bold text-white shadow-sm shadow-emerald-500/20 transition hover:from-emerald-600 hover:to-teal-600 hover:shadow-md sm:gap-2 sm:px-4"
                                                 >
                                                     <CheckCircle size={15} />
                                                     Accept Order
@@ -485,7 +571,7 @@ export default function VendorOrdersPage() {
                 )}
 
                 {/* Pagination */}
-                <div className="min-w-0 overflow-hidden px-3 pb-5 sm:px-5 sm:pb-6">
+                <div className="min-w-0 overflow-hidden border-t border-slate-100 bg-slate-50/50 px-3 pb-5 pt-4 sm:px-5 sm:pb-6">
                     <Pagination
                         page={page}
                         totalPages={pagination?.totalPages ?? 1}
