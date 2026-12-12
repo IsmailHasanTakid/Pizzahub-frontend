@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getOAuthState } from "better-auth/api";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { ObjectId } from "mongodb";
@@ -56,7 +56,7 @@ export const auth = betterAuth({
         },
     },
 
-    // Server-side password rule 
+    // Server-side password rule
     hooks: {
         before: createAuthMiddleware(async (ctx) => {
             if (ctx.path !== "/sign-up/email") return;
@@ -81,7 +81,27 @@ export const auth = betterAuth({
         user: {
             create: {
                 before: async (user) => {
-                    const role = user.role === "vendor" ? "vendor" : "customer";
+                    let role: "vendor" | "customer" =
+                        user.role === "vendor" ? "vendor" : "customer";
+                    let businessName = user.businessName as string | undefined;
+
+                    // Google sign-up: use the role chosen on the sign-up page.
+                    // Email sign-ups have no OAuth state, so this block is skipped for them.
+                    try {
+                        const state = (await getOAuthState()) as
+                            | { role?: unknown; businessName?: unknown }
+                            | null;
+
+                        if (state?.role === "vendor") {
+                            role = "vendor";
+
+                            if (typeof state.businessName === "string") {
+                                businessName = state.businessName.trim().slice(0, 80);
+                            }
+                        }
+                    } catch {
+                        // No OAuth state available, keep the defaults
+                    }
 
                     return {
                         data: {
@@ -89,8 +109,7 @@ export const auth = betterAuth({
                             role,
                             isBlocked: false,
                             subscriptionPlan: "free",
-                            businessName:
-                                role === "vendor" ? user.businessName : undefined,
+                            businessName: role === "vendor" ? businessName : undefined,
                         },
                     };
                 },
@@ -111,7 +130,6 @@ export const auth = betterAuth({
                 },
             },
         },
-
 
         session: {
             create: {

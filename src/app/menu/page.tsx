@@ -492,12 +492,14 @@ function PublicMenuContent() {
                             <MapPin className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
                             <input
                                 type="text"
+                                autoComplete="off"
                                 value={locationInput}
                                 onChange={(event) => setLocationInput(event.target.value)}
                                 maxLength={100}
                                 placeholder="Any location"
                                 aria-label="Filter by location"
                                 className={`${inputBase} py-3 pl-10 pr-4 shadow-sm`}
+
                             />
                         </div>
 

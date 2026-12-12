@@ -30,7 +30,7 @@ const FAQS = [
     },
     {
         q: "Can I sign in with Google?",
-        a: "Yes. Accounts created with Google are customer accounts. To sell on PizzaHub, sign up with email and choose the Vendor role.",
+        a: "Yes. When signing up, choose Customer or Vendor first, then continue with Google. Existing accounts keep their current role.",
     },
 ];
 
@@ -90,8 +90,8 @@ export function FAQ() {
                                 viewport={{ once: true, margin: "-40px" }}
                                 transition={{ duration: 0.6, delay: index * 0.05, ease: EASE }}
                                 className={`overflow-hidden rounded-2xl border bg-white transition-all duration-300 ${open
-                                        ? "border-orange-300 shadow-[0_18px_40px_-20px_rgba(234,88,12,0.4)]"
-                                        : "border-orange-100 shadow-sm hover:border-orange-200"
+                                    ? "border-orange-300 shadow-[0_18px_40px_-20px_rgba(234,88,12,0.4)]"
+                                    : "border-orange-100 shadow-sm hover:border-orange-200"
                                     }`}
                             >
                                 <h3>
@@ -105,8 +105,8 @@ export function FAQ() {
                                     >
                                         <span
                                             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-black transition-colors duration-300 ${open
-                                                    ? "bg-gradient-to-br from-orange-500 to-red-600 text-white"
-                                                    : "bg-orange-50 text-orange-600"
+                                                ? "bg-gradient-to-br from-orange-500 to-red-600 text-white"
+                                                : "bg-orange-50 text-orange-600"
                                                 }`}
                                         >
                                             {String(index + 1).padStart(2, "0")}
@@ -120,8 +120,8 @@ export function FAQ() {
                                             animate={{ rotate: open ? 45 : 0 }}
                                             transition={{ duration: reduce ? 0 : 0.3, ease: EASE }}
                                             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${open
-                                                    ? "bg-orange-500 text-white"
-                                                    : "bg-stone-100 text-stone-500"
+                                                ? "bg-orange-500 text-white"
+                                                : "bg-stone-100 text-stone-500"
                                                 }`}
                                         >
                                             <Plus size={16} />

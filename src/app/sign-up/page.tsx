@@ -223,8 +223,21 @@ export default function SignUpPage() {
     };
 
     const handleGoogleSignup = async () => {
+        if (role === "vendor" && businessName.trim().length < 2) {
+            toast.error("Please enter your restaurant name.");
+            return;
+        }
+
         try {
-            await signIn.social({ provider: "google", callbackURL: "/auth/redirect" });
+            await signIn.social({
+                provider: "google",
+                callbackURL: "/auth/redirect",
+                // Sent along with the Google redirect, read again on the server
+                additionalData: {
+                    role,
+                    ...(role === "vendor" ? { businessName: businessName.trim() } : {}),
+                },
+            });
         } catch {
             toast.error("Google signup failed. Please try again.");
         }
