@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -11,6 +10,7 @@ import {
     LogOut,
     Crown,
     ChevronDown,
+    Loader2,
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
@@ -116,23 +116,38 @@ export function UserMenu({ user }: UserMenuProps) {
                 aria-expanded={open}
                 aria-controls="user-profile-dropdown"
                 aria-label="Open profile menu"
-                className="flex items-center gap-2 rounded-full p-1 transition hover:bg-orange-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                className="group flex items-center gap-1.5 rounded-full p-0.5 transition hover:bg-orange-100/80 focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-300/60 sm:pr-2"
             >
-                {user.image ? (
-                    <img
-                        src={user.image}
-                        alt={user.name}
-                        className="h-10 w-10 rounded-full border-2 border-orange-200 object-cover"
-                    />
-                ) : (
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-orange-200 bg-orange-100 font-bold text-red-700">
-                        {initials || "U"}
+                {/* Avatar with a gradient ring */}
+                <span className="relative">
+                    <span className="block rounded-full bg-gradient-to-br from-orange-400 to-red-500 p-[2px] shadow-md shadow-orange-300/40 transition-transform duration-300 group-hover:scale-105">
+                        {user.image ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                                src={user.image}
+                                alt={user.name}
+                                className="h-9 w-9 rounded-full border-2 border-white object-cover"
+                            />
+                        ) : (
+                            <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-orange-50 text-sm font-black text-red-700">
+                                {initials || "U"}
+                            </span>
+                        )}
                     </span>
-                )}
+
+                    {isPremium && (
+                        <span
+                            title="Premium vendor"
+                            className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-orange-500 text-white ring-2 ring-[#FFF8EE]"
+                        >
+                            <Crown size={9} strokeWidth={3} />
+                        </span>
+                    )}
+                </span>
 
                 <ChevronDown
                     size={16}
-                    className={`hidden text-stone-600 transition-transform sm:block ${open ? "rotate-180" : ""
+                    className={`hidden text-stone-500 transition-transform duration-300 sm:block ${open ? "rotate-180" : ""
                         }`}
                 />
             </button>
@@ -143,37 +158,39 @@ export function UserMenu({ user }: UserMenuProps) {
                 aria-hidden={!open}
                 inert={!open}
                 className={`
-                    absolute right-0 top-full z-50 mt-3 w-64
-                    rounded-2xl border border-orange-100
-                    bg-white p-2 shadow-xl
+                    absolute right-0 top-full z-50 mt-3 w-[min(17rem,calc(100vw-2rem))] origin-top-right
+                    overflow-hidden rounded-2xl border border-orange-100
+                    bg-white p-2 shadow-[0_24px_60px_-18px_rgba(124,45,18,0.35)]
                     transition-all duration-200
                     ${open
-                        ? "visible translate-y-0 opacity-100"
-                        : "invisible -translate-y-2 opacity-0"
+                        ? "visible translate-y-0 scale-100 opacity-100"
+                        : "invisible -translate-y-2 scale-95 opacity-0"
                     }
                 `}
             >
 
                 {/* User Information */}
-                <div className="rounded-xl bg-orange-50 p-3">
-                    <p className="truncate text-sm font-bold text-stone-900">
+                <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-orange-50 via-orange-50 to-red-50 p-3.5">
+                    <div className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-orange-300/30 blur-2xl" />
+
+                    <p className="relative truncate text-sm font-black text-stone-900">
                         {user.name}
                     </p>
 
-                    <p className="truncate text-xs text-stone-500">
+                    <p className="relative truncate text-xs text-stone-500">
                         {user.email}
                     </p>
 
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    <div className="relative mt-2.5 flex flex-wrap gap-1.5">
                         {role && (
-                            <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold capitalize text-red-700">
+                            <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold capitalize text-red-700 shadow-sm ring-1 ring-orange-100">
                                 {role}
                             </span>
                         )}
 
                         {isPremium && (
-                            <span className="flex items-center gap-1 rounded-full bg-orange-500 px-2.5 py-1 text-xs font-semibold text-white">
-                                <Crown size={12} />
+                            <span className="flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+                                <Crown size={11} />
                                 Premium
                             </span>
                         )}
@@ -182,24 +199,22 @@ export function UserMenu({ user }: UserMenuProps) {
 
                 {/* Navigation */}
                 {role && (
-                    <div className="mt-2 space-y-1">
-                        <Link
+                    <div className="mt-2 space-y-0.5">
+                        <MenuLink
                             href={DASHBOARD_PATH[role]}
+                            icon={LayoutDashboard}
                             onClick={() => setOpen(false)}
-                            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-orange-50 hover:text-red-700"
                         >
-                            <LayoutDashboard size={18} />
                             Dashboard
-                        </Link>
+                        </MenuLink>
 
-                        <Link
+                        <MenuLink
                             href={PROFILE_PATH[role]}
+                            icon={Settings}
                             onClick={() => setOpen(false)}
-                            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-orange-50 hover:text-red-700"
                         >
-                            <Settings size={18} />
                             Profile Settings
-                        </Link>
+                        </MenuLink>
                     </div>
                 )}
 
@@ -219,14 +234,46 @@ export function UserMenu({ user }: UserMenuProps) {
                         type="button"
                         onClick={handleLogout}
                         disabled={loggingOut}
-                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        <LogOut size={18} />
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-500 transition group-hover:bg-red-500 group-hover:text-white">
+                            {loggingOut ? (
+                                <Loader2 size={16} className="animate-spin" />
+                            ) : (
+                                <LogOut size={16} />
+                            )}
+                        </span>
 
                         {loggingOut ? "Logging out..." : "Logout"}
                     </button>
                 </div>
             </div>
         </div>
+    );
+}
+
+// Dropdown row with a small icon box
+function MenuLink({
+    href,
+    icon: Icon,
+    onClick,
+    children,
+}: {
+    href: string;
+    icon: React.ComponentType<{ size?: number }>;
+    onClick: () => void;
+    children: React.ReactNode;
+}) {
+    return (
+        <Link
+            href={href}
+            onClick={onClick}
+            className="group flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm font-semibold text-stone-700 transition hover:bg-orange-50 hover:text-orange-700"
+        >
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-50 text-orange-600 transition group-hover:bg-gradient-to-br group-hover:from-orange-500 group-hover:to-red-600 group-hover:text-white">
+                <Icon size={16} />
+            </span>
+            {children}
+        </Link>
     );
 }

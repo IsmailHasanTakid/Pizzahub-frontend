@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/navbar/Navbar";
 import "./globals.css";
 import ToastProvider from "@/components/providers/ToastProvider";
+import { Footer } from "@/components/home/Footer";
 
 export const metadata: Metadata = {
   title: "PizzaHub | Fresh Pizza Delivered",
@@ -22,6 +23,7 @@ export default function RootLayout({
         <main>
           <ToastProvider />
           {children}
+          <Footer />
         </main>
       </body>
     </html>

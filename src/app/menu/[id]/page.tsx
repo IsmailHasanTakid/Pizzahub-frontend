@@ -637,10 +637,6 @@ export default function MenuDetailsPage() {
                                     </>
                                 )}
                             </button>
-
-                            <p className="text-center text-xs text-gray-500">
-                                No online payment is required for this demo order.
-                            </p>
                         </form>
                     </div>
                 </div>
