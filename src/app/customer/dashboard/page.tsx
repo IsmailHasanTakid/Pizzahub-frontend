@@ -209,18 +209,6 @@ export default function CustomerDashboard() {
                             />
                             Refresh
                         </button>
-
-                        <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-orange-200 bg-white text-orange-600 shadow-sm">
-                            {session?.user?.image ? (
-                                <img
-                                    src={session.user.image}
-                                    alt="Profile"
-                                    className="h-full w-full object-cover"
-                                />
-                            ) : (
-                                <User size={21} />
-                            )}
-                        </div>
                     </div>
                 </div>
 
