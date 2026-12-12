@@ -51,14 +51,8 @@ const CATEGORY_LINKS = [
     { label: "Drinks & Desserts", name: "Beverages & Desserts" },
 ];
 
-const HIDDEN_ON = [
-    "/admin",
-    "/vendor",
-    "/customer",
-    "/sign-in",
-    "/sign-up",
-];
-
+const HIDDEN_ON = ["/sign-in", "/sign-up"];
+const DASHBOARD_ON = ["/admin", "/vendor", "/customer"];
 const stagger: Variants = {
     hidden: {},
     show: {
@@ -93,11 +87,13 @@ function FooterContent() {
     const role = (session?.user as { role?: string } | undefined)?.role;
     const isLoggedIn = Boolean(session?.user);
 
-    // Hide footer on dashboard and authentication pages
     if (HIDDEN_ON.some((prefix) => pathname.startsWith(prefix))) {
         return null;
     }
 
+    const inDashboard = DASHBOARD_ON.some((prefix) =>
+        pathname.startsWith(prefix)
+    );
     // Account links depend on authentication state
     const accountLinks = isLoggedIn
         ? [{ label: "My Dashboard", href: roleHome(role) }]
@@ -113,7 +109,8 @@ function FooterContent() {
         });
 
     return (
-        <footer className="relative isolate overflow-hidden bg-[#110d0b] text-stone-300">
+        <footer className={`relative isolate overflow-hidden bg-[#110d0b] text-stone-300 ${inDashboard ? "lg:pl-64" : ""
+            }`}>
 
             {/* Background */}
             <div className="pointer-events-none absolute inset-0 -z-10">

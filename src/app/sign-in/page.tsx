@@ -1,9 +1,7 @@
-
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { roleHome } from "@/lib/roleHome";
 import { useRouter } from "next/navigation";
 import {
     Eye,
@@ -13,9 +11,10 @@ import {
     ArrowRight,
     Loader2,
     BadgeCheck,
-    LogIn,
 } from "lucide-react";
 import { toast } from "react-toastify";
+
+import { roleHome } from "@/lib/roleHome";
 import { signIn, useSession } from "@/lib/auth-client";
 
 const inputWrap =
@@ -26,9 +25,6 @@ const inputIcon =
 
 const inputBase =
     "w-full bg-transparent py-3.5 text-sm font-medium text-slate-800 outline-none placeholder:font-normal placeholder:text-slate-400";
-
-const labelCls = "text-sm font-semibold text-slate-700";
-
 function GoogleLogo() {
     return (
         <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
@@ -54,13 +50,19 @@ function GoogleLogo() {
 
 export default function SignInPage() {
     const router = useRouter();
-    const { refetch } = useSession();
+    const { data: session, isPending, refetch } = useSession();
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
 
+    // A logged-in user has no business on this page
+    useEffect(() => {
+        if (!isPending && session?.user) {
+            router.replace(roleHome((session.user as { role?: string }).role));
+        }
+    }, [isPending, session, router]);
     // Email and Password Login
     const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
