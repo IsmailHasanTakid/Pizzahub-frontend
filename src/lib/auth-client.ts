@@ -13,12 +13,15 @@ export const authClient = createAuthClient({
             user: {
                 role: {
                     type: "string",
+                    required: false,
                 },
                 isBlocked: {
                     type: "boolean",
+                    required: false,
                 },
                 subscriptionPlan: {
                     type: "string",
+                    required: false,
                 },
             },
         }),

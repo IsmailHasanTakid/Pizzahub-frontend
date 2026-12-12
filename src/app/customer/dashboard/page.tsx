@@ -129,7 +129,12 @@ export default function CustomerDashboard() {
             setStats(statsResult.data);
             setRecentOrders(ordersResult.data || []);
         } catch (err) {
-            const message = getErrorMessage(err);
+
+            const message = getErrorMessage(
+                err,
+                "Failed to load dashboard data."
+            );
+
             setError(message);
             toast.error(message);
         } finally {
