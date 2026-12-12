@@ -1,8 +1,9 @@
 
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { uploadToImgBB } from "@/lib/uploadImage";
 import {
     UserRound,
     Store,
@@ -27,6 +28,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const MAX_IMAGE_MB = 5;
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 interface Profile {
     name: string;
@@ -51,7 +54,10 @@ export default function VendorSettings() {
     const [saving, setSaving] = useState(false);
     const [imageError, setImageError] = useState(false);
 
-    const vendorName = session?.user?.name || "Pizza Vendor";
+    // Profile image states
+    const fileRef = useRef<HTMLInputElement>(null);
+    const [imageFile, setImageFile] = useState<File | null>(null);
+    const [preview, setPreview] = useState("");
 
     // Load vendor profile
     useEffect(() => {
@@ -110,6 +116,48 @@ export default function VendorSettings() {
         fetchProfile();
     }, [session?.user?.id, isPending, router]);
 
+    // Generate selected image preview
+    useEffect(() => {
+        if (!imageFile) {
+            setPreview("");
+            return;
+        }
+
+        const url = URL.createObjectURL(imageFile);
+        setPreview(url);
+
+        return () => URL.revokeObjectURL(url);
+    }, [imageFile]);
+
+    // Select profile image
+    const pickFile = (file?: File | null) => {
+        if (!file) return;
+
+        if (!IMAGE_TYPES.includes(file.type)) {
+            toast.error("Only JPG, PNG or WEBP images are allowed.");
+
+            if (fileRef.current) {
+                fileRef.current.value = "";
+            }
+
+            return;
+        }
+
+        if (file.size > MAX_IMAGE_MB * 1024 * 1024) {
+            toast.error(
+                `Image must be smaller than ${MAX_IMAGE_MB}MB.`
+            );
+
+            if (fileRef.current) {
+                fileRef.current.value = "";
+            }
+
+            return;
+        }
+
+        setImageFile(file);
+    };
+
     // Save profile
     const handleSave = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -128,19 +176,27 @@ export default function VendorSettings() {
                 throw new Error("Authentication failed.");
             }
 
+            // Upload selected image to ImgBB
+            let imageUrl = image.trim();
+
+            if (imageFile) {
+                imageUrl = await uploadToImgBB(imageFile);
+            }
+
             const updateData: {
                 name: string;
                 image: string;
                 businessName?: string;
             } = {
                 name: name.trim(),
-                image: image.trim(),
+                image: imageUrl,
             };
 
             if (profile?.role === "vendor") {
                 updateData.businessName = businessName.trim();
             }
 
+            // Update profile
             const response = await fetch(
                 `${API_URL}/api/profile/me`,
                 {
@@ -161,11 +217,19 @@ export default function VendorSettings() {
                 );
             }
 
+            // Update local profile states after successful save
             setProfile(result.data);
             setName(result.data.name || "");
             setBusinessName(result.data.businessName || "");
             setImage(result.data.image || "");
             setImageError(false);
+
+            // Clear selected image after successful save
+            setImageFile(null);
+
+            if (fileRef.current) {
+                fileRef.current.value = "";
+            }
 
             toast.success("Profile updated successfully!");
 
@@ -306,14 +370,21 @@ export default function VendorSettings() {
                             <div className="px-4 pb-5 sm:px-6 sm:pb-6">
                                 <div className="-mt-11 flex justify-center sm:-mt-12">
                                     <div className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-[24px] border-[5px] border-white bg-orange-50 text-4xl font-black text-orange-500 shadow-xl sm:h-28 sm:w-28 sm:rounded-[28px]">
-                                        {showImage ? (
+                                        {preview || showImage ? (
                                             <img
-                                                key={image}
-                                                src={image.trim()}
+                                                src={preview || image.trim()}
                                                 alt="Profile Preview"
                                                 className="h-full w-full object-cover"
-                                                onError={() => setImageError(true)}
-                                                onLoad={() => setImageError(false)}
+                                                onError={() => {
+                                                    if (!preview) {
+                                                        setImageError(true);
+                                                    }
+                                                }}
+                                                onLoad={() => {
+                                                    if (!preview) {
+                                                        setImageError(false);
+                                                    }
+                                                }}
                                             />
                                         ) : (
                                             name.trim().charAt(0).toUpperCase() || "V"
@@ -438,7 +509,7 @@ export default function VendorSettings() {
 
                             <div className="min-w-0 space-y-7 p-4 sm:space-y-8 sm:p-6 md:p-8">
 
-                                {/* Profile Image URL */}
+                                {/* Profile Image Upload */}
                                 <section className="min-w-0">
                                     <div className="mb-4 flex items-center gap-2">
                                         <Camera size={17} className="text-orange-500" />
@@ -450,14 +521,24 @@ export default function VendorSettings() {
 
                                     <div className="rounded-2xl border border-dashed border-orange-200 bg-orange-50/40 p-3 sm:p-5">
                                         <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
+
+                                            {/* Image Preview */}
                                             <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-orange-100 bg-white text-orange-500 shadow-sm">
-                                                {showImage ? (
+                                                {preview || showImage ? (
                                                     <img
-                                                        src={image.trim()}
+                                                        src={preview || image.trim()}
                                                         alt="Profile"
                                                         className="h-full w-full object-cover"
-                                                        onError={() => setImageError(true)}
-                                                        onLoad={() => setImageError(false)}
+                                                        onError={() => {
+                                                            if (!preview) {
+                                                                setImageError(true);
+                                                            }
+                                                        }}
+                                                        onLoad={() => {
+                                                            if (!preview) {
+                                                                setImageError(false);
+                                                            }
+                                                        }}
                                                     />
                                                 ) : (
                                                     <ImagePlus size={26} />
@@ -465,24 +546,49 @@ export default function VendorSettings() {
                                             </div>
 
                                             <div className="min-w-0 flex-1">
-                                                <label className="mb-2 block text-xs font-bold text-stone-700">
-                                                    Profile Image URL
-                                                </label>
+                                                <p className="mb-2 text-xs font-bold text-stone-700">
+                                                    Choose Profile Image
+                                                </p>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => fileRef.current?.click()}
+                                                    disabled={saving}
+                                                    className="rounded-xl bg-gradient-to-r from-red-600 to-orange-500 px-4 py-2.5 text-xs font-bold text-white transition hover:from-red-700 hover:to-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+                                                >
+                                                    Choose from Gallery
+                                                </button>
 
                                                 <input
-                                                    type="url"
-                                                    value={image}
-                                                    onChange={(e) => {
-                                                        setImage(e.target.value);
-                                                        setImageError(false);
-                                                    }}
-                                                    placeholder="https://example.com/photo.jpg"
-                                                    className="w-full min-w-0 rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-700 outline-none transition placeholder:text-stone-300 focus:border-orange-400 focus:ring-4 focus:ring-orange-100"
+                                                    ref={fileRef}
+                                                    type="file"
+                                                    accept={IMAGE_TYPES.join(",")}
+                                                    className="hidden"
+                                                    onChange={(e) => pickFile(e.target.files?.[0])}
                                                 />
 
-                                                <p className="mt-2 text-[11px] leading-5 text-stone-400">
-                                                    Paste a publicly accessible image URL.
+                                                <p className="mt-2 break-words text-[11px] text-stone-400">
+                                                    {imageFile
+                                                        ? `${imageFile.name} · ${(imageFile.size / 1024).toFixed(0)} KB`
+                                                        : "JPG, PNG or WEBP. Maximum 5MB."}
                                                 </p>
+
+                                                {imageFile && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setImageFile(null);
+
+                                                            if (fileRef.current) {
+                                                                fileRef.current.value = "";
+                                                            }
+                                                        }}
+                                                        disabled={saving}
+                                                        className="mt-2 text-xs font-bold text-red-500 hover:text-red-700 disabled:opacity-50"
+                                                    >
+                                                        Remove selected photo
+                                                    </button>
+                                                )}
                                             </div>
                                         </div>
                                     </div>

@@ -266,10 +266,11 @@ export default function VendorLayout({ children }: { children: ReactNode }) {
                         )}
                     </div>
                 </header>
-
                 {/* Page Content */}
                 <main className="min-w-0 p-3 sm:p-4 md:p-5 lg:p-6">
-                    {children}
+                    <div className="mx-auto w-full max-w-7xl">
+                        {children}
+                    </div>
                 </main>
             </div>
         </div>
